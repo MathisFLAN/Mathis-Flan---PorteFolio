@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Carnet de Paroles</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080a10;
+      --bg2: #0d1018;
+      --ink: #12161f;
+      --card: #10141e;
+      --border: #1e2535;
+      --gold: #c9a84c;
+      --gold-dim: #8a6e30;
+      --gold-glow: rgba(201,168,76,0.15);
+      --text: #d4cbbe;
+      --text-dim: #7a7060;
+      --text-muted: #3d3a32;
+      --white: #f0ece3;
+      --active-tab: #1a1f2e;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    /* ─── STARFIELD ─── */
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 80px;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      text-align: center;
+      margin-bottom: 52px;
+      animation: fadeDown 1s ease both;
+    }
+
+    .header-ornament {
+      font-size: 11px;
+      letter-spacing: 6px;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-family: 'Cinzel', serif;
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: 4px;
+      line-height: 1.1;
+      text-shadow: 0 0 40px rgba(201,168,76,0.2), 0 2px 8px rgba(0,0,0,0.8);
+    }
+
+    .header-sub {
+      margin-top: 12px;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px auto 0;
+      width: fit-content;
+    }
+    .divider-line { width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim)); }
+    .divider-line.r { background: linear-gradient(90deg, var(--gold-dim), transparent); }
+    .divider-diamond { width: 5px; height: 5px; background: var(--gold); transform: rotate(45deg); }
+
+    /* ─── MAIN TABS ─── */
+    .main-tabs-bar {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 40px;
+      animation: fadeUp 1s 0.2s ease both;
+    }
+
+    .main-tab-btn {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 14px 36px;
+      background: transparent;
+      color: var(--text-dim);
+      border: none;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      position: relative;
+      border-right: 1px solid var(--border);
+    }
+    .main-tab-btn:last-child { border-right: none; }
+    .main-tab-btn:hover { color: var(--gold); background: rgba(201,168,76,0.05); }
+    .main-tab-btn.active {
+      color: var(--gold);
+      background: var(--active-tab);
+    }
+    .main-tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* ─── MAIN TAB PANEL ─── */
+    .main-panel {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      animation: fadeUp 0.5s ease both;
+    }
+    .main-panel.active { display: flex; gap: 28px; }
+
+    /* ─── SIDEBAR (sous-onglets) ─── */
+    .sidebar {
+      width: 200px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 4px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      padding-left: 2px;
+    }
+
+    .sub-tab-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-left: 2px solid var(--border);
+      padding: 10px 14px;
+      font-family: 'IM Fell English', Georgia, serif;
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+    .sub-tab-btn:hover { color: var(--text); border-left-color: var(--gold-dim); background: rgba(255,255,255,0.02); }
+    .sub-tab-btn.active {
+      color: var(--gold);
+      border-left-color: var(--gold);
+      background: rgba(201,168,76,0.06);
+    }
+
+    /* ─── CONTENT AREA ─── */
+    .content-area {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sub-panel {
+      display: none;
+      animation: fadeUp 0.45s ease both;
+    }
+    .sub-panel.active { display: block; }
+
+    .lyrics-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 40px 44px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lyrics-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+
+    .lyrics-card::after {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .song-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+      text-shadow: 0 0 20px rgba(201,168,76,0.15);
+    }
+
+    .song-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      font-family: 'Cinzel', serif;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .lyrics-divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+      margin-bottom: 28px;
+    }
+
+    .lyrics-body {
+      font-family: 'IM Fell English', Georgia, serif;
+      font-size: 1.08rem;
+      line-height: 2;
+      color: var(--text);
+    }
+
+    .strophe {
+      margin-bottom: 24px;
+    }
+
+    .strophe p { line-height: 1.9; }
+
+    /* Refrains en italique + légèrement dorés */
+    .strophe.refrain p {
+      font-style: italic;
+      color: #b89a50;
+    }
+    .strophe.refrain {
+      padding-left: 20px;
+      border-left: 1px solid var(--gold-dim);
+    }
+
+    /* ─── TOP 3 ─── */
+    .top3-section {
+      width: 100%;
+      max-width: 900px;
+      margin-bottom: 48px;
+      animation: fadeUp 1s 0.1s ease both;
+    }
+    .top3-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 5px;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .top3-grid {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+    }
+    .top3-card {
+      flex: 1;
+      max-width: 280px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px 22px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      overflow: hidden;
+    }
+    .top3-card:hover {
+      border-color: var(--gold-dim);
+      background: #13172200;
+      transform: translateY(-2px);
+    }
+    .top3-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .top3-card.rank1::before { background: linear-gradient(90deg, transparent, #c9a84c, transparent); }
+    .top3-card.rank2::before { background: linear-gradient(90deg, transparent, #9ca3af, transparent); }
+    .top3-card.rank3::before { background: linear-gradient(90deg, transparent, #92714a, transparent); }
+    .top3-rank {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 3px;
+      margin-bottom: 8px;
+    }
+    .top3-card.rank1 .top3-rank { color: #c9a84c; }
+    .top3-card.rank2 .top3-rank { color: #9ca3af; }
+    .top3-card.rank3 .top3-rank { color: #92714a; }
+    .top3-title {
+      font-family: 'IM Fell English', serif;
+      font-size: 1.1rem;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+    .top3-hint {
+      font-family: 'Cinzel', serif;
+      font-size: 0.55rem;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .top3-card .top3-crown {
+      position: absolute;
+      top: 14px; right: 16px;
+      font-size: 1rem;
+      opacity: 0.5;
+    }
+
+    /* ─── VERROU MOT DE PASSE ─── */
+    .lock-overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 40px;
+      gap: 24px;
+      width: 100%;
+    }
+    .lock-icon {
+      font-size: 2.2rem;
+      opacity: 0.5;
+    }
+    .lock-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .lock-desc {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      text-align: center;
+      max-width: 320px;
+    }
+    .lock-form {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .lock-input {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 10px 16px;
+      font-family: 'IM Fell English', serif;
+      font-size: 1rem;
+      color: var(--text);
+      outline: none;
+      letter-spacing: 3px;
+      width: 180px;
+      transition: border-color 0.3s;
+    }
+    .lock-input:focus { border-color: var(--gold-dim); }
+    .lock-input.error { border-color: #8b3a3a; animation: shake 0.4s ease; }
+    .lock-btn {
+      background: transparent;
+      border: 1px solid var(--gold-dim);
+      border-radius: 3px;
+      padding: 10px 20px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+    }
+    .lock-btn:hover { background: var(--gold-glow); }
+    .lock-error {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      color: #8b3a3a;
+      font-size: 0.9rem;
+      min-height: 1.2em;
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60%  { transform: translateX(-6px); }
+      40%,80%  { transform: translateX(6px); }
+    }
+
+    /* ─── PLACEHOLDER ─── */
+    .placeholder-card {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 4px;
+      padding: 60px 40px;
+      text-align: center;
+    }
+    .placeholder-icon { font-size: 2rem; margin-bottom: 16px; opacity: 0.3; }
+    .placeholder-text {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 640px) {
+      .main-panel.active { flex-direction: column; }
+      .sidebar { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+      .sidebar-label { width: 100%; }
+      .sub-tab-btn { width: auto; border-left: none; border-bottom: 2px solid var(--border); padding: 8px 14px; font-size: 0.85rem; }
+      .sub-tab-btn.active { border-bottom-color: var(--gold); }
+      .lyrics-card { padding: 28px 22px; }
+      .main-tab-btn { padding: 12px 18px; font-size: 0.65rem; letter-spacing: 2px; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+
+<div class="wrapper">
+
+  <header>
+    <div class="header-ornament">✦ Recueil ✦</div>
+    <h1>Carnet de Paroles</h1>
+    <p class="header-sub">mots couchés sur l'obscurité</p>
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-diamond"></div>
+      <div class="divider-line r"></div>
+    </div>
+  </header>
+
+  <!-- TOP 3 -->
+  <div class="top3-section">
+    <div class="top3-label">✦ Mes favoris ✦</div>
+    <div class="top3-grid">
+      <div class="top3-card rank1" onclick="goToSong('personnel', 'Ragnarok', 'Personnel')">
+        <span class="top3-crown">👑</span>
+        <div class="top3-rank">— N° 1 —</div>
+        <div class="top3-title">Ragnarok</div>
+        <div class="top3-hint">Personnel · cliquer pour lire</div>
+      </div>
+      <div class="top3-card rank2" onclick="goToSong('personnel', 'Emeraude', 'Personnel')">
+        <div class="top3-rank">— N° 2 —</div>
+        <div class="top3-title">Emeraude</div>
+        <div class="top3-hint">Personnel · cliquer pour lire</div>
+      </div>
+      <div class="top3-card rank3" onclick="goToSong('personnel', 'A travers ta melodie', 'Personnel')">
+        <div class="top3-rank">— N° 3 —</div>
+        <div class="top3-title">À travers ta mélodie</div>
+        <div class="top3-hint">Personnel · cliquer pour lire</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLETS PRINCIPAUX -->
+  <div class="main-tabs-bar">
+    <button class="main-tab-btn active" onclick="switchMain(this, 'personnel')">Personnel</button>
+    <button class="main-tab-btn" onclick="switchMain(this, 'equipe')"   >En équipe</button>
+    <button class="main-tab-btn" onclick="switchMain(this, 'pourelle')" >Morceaux partagés 🔒</button>
+  </div>
+
+  <!-- ═══════════════════════════════ PERSONNEL ═══════════════════════════════ -->
+  <div class="main-panel active" id="panel-personnel">
+    <div class="sidebar">
+      <div class="sidebar-label">Titres</div>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Sombre chaos')">Sombre chaos</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'A travers ta melodie')">A travers ta mélodie</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Emeraude')">Emeraude</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Ecorche')">Ecorché</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Je marche')">Je marche</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Derriere toi')">Derrière toi</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Ma flamme')">Ma flamme</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Violoncelle magique')">Violoncelle magique</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Enfin libre')">Enfin libre</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Imaginaire')">Imaginaire</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Horizon')">Horizon</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Maladie')">Maladie</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Je te tiendrai')">Je te tiendrai</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Ma richesse')">Ma richesse</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Cosmos')">Cosmos</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Autre moi')">Autre moi</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Ragnarok')">Ragnarok</button>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'personnel', 'Mon le monde')">Mon "le monde"</button>
+      <!-- Ajoute d'autres titres ici -->
+    </div>
+    <div class="content-area">
+
+      <!-- SOMBRE CHAOS -->
+       <div class="sub-panel" id="personnel-Sombre chaos">
+        <div class="lyrics-card">
+          <div class="song-title">Sombre chaos</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Les démons reviennent, tapis dans mon ombre,</p>
+              <p>Les souvenirs blessent, ma raison succombe,</p>
+              <p>Le contrôle s'efface, je perd conscience,</p>
+              <p>L'ultime défi scelle mon existence.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Le grand dilemme, gardien de mon destin,</p>
+              <p>Faut-il céder ou refuser son venin ?</p>
+              <p>Il me parle bas, m'offre sa puissance,</p>
+              <p>Mais chaque mot m'arrache un peu d'espérance.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Lumière ou ténèbres, dois-je rester vrai ?</p>
+              <p>Ou suivre ce feu qui brûle mes attraits ?</p>
+              <p>J'ai touché mes rêve, vainsu mes chaînes,</p>
+              <p>Mais il veut m'en priver, nourissant ma haine.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Il me rend dangereux quand je suis fragile,</p>
+              <p>Seul le vrai moi peut briser ce profil,</p>
+              <p>On m'a dit d'accepter, d'unir nos âmes,</p>
+              <p>Mais il pourrait tout sonsummer dans ses flammes.</p>
+            </div>
+
+             <div class="strophe refrain">
+              <p>Je suis perdu dans mons esprit,</p>
+              <p>Quel est le meilleur choix ?</p>
+              <p>Ces ténèbres que je ne peux trahir,</p>
+              <p>Me plongent sans fin dans le sombre chaos.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Il tisse en moi, les fils noirs du néant,</p>
+              <p>M'inonde d'une rage, tel un poison brûlant,</p>
+              <p>Mais c'est lui qui m'arme, quand tout s'effondre,</p>
+              <p>C'est mon cri, ma plume, ma force dans l'ombre.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Comment garder en moi ce feu sans tout perdre ?</p>
+              <p>Comment survivre à la peur de me méprendre ?</p>
+              <p>Je veux m'élever, renaître plus fort,</p>
+              <p>Mais mes pensées chavirent, bloquées dehors.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Il revient souvent quand le calme s'intalle,</p>
+              <p>Ses mots me suivent, tel un écho spectral,</p>
+              <p>Si je l'accueille, je reste entier,</p>
+              <p>Mais il pourrait tout faire disparaître à jamais.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Je suis perdu dans mons esprit,</p>
+              <p>Quel est le meilleur choix ?</p>
+              <p>Ces ténèbres que je ne peux trahir,</p>
+              <p>Me plongent sans fin dans le sombre chaos.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Je marche seul entre deux reflets,</p>
+              <p>L'un me libère, l'autre veut me garder.</p>
+              <p>Si je trouve la paix dans ce chaos,</p>
+              <p>Alors peut-être que vivrai je plus haut ?</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- A TRAVERS TA MELODIE -->
+       <div class="sub-panel" id="personnel-A travers ta melodie">
+        <div class="lyrics-card">
+          <div class="song-title">A travers ta mélodie</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Dans le silence d'un passé tourmenté,</p>
+              <p>Une lumière est venue sans frapper,</p>
+              <p>Par un regard, une voix, un espoir,</p>
+              <p>Ton aura a su raviver mon miroir.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Une âme si forte et si talentueuse,</p>
+              <p>Toujours présenter, même courageuse,</p>
+              <p>Soutenir les autres dans la douleur,</p>
+              <p>C'est ton don, ta force, ta grandeur.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Près d'elle, la compassion s'installe,</p>
+              <p>Moins de haine, plus de cœur loyal,</p>
+              <p>Les blessures deviennent plus légèree,</p>
+              <p>Tel le phénix qui renaît de ses cendres.</p>
+            </div>
+
+             <div class="strophe refrain">
+              <p>Ô grande déesse de la lumière,</p>
+              <p>Qui sait calmer tout mes orages,</p>
+              <p>Tu m'as montré le vrai sens de la vie,</p>
+              <p>A travers ta douce mélodie.</p>
+              <p>Toi qui affrontes l'obscurité,</p>
+              <p>M'aidant à vaincre mes démons,</p>
+              <p>Tu m'inspires tant de vérité,</p>
+              <p>A travers ta mélodie, telle est ton don.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Le temps s'étire, j'ai soif de clarté,</p>
+              <p>La solitude dans mes yeux voilés,</p>
+              <p>Puis une nouvelle plume entre mes mains,</p>
+              <p>Ravive les émotions d'un ancien chemin.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Une histoire d'amitié, pure et sincère,</p>
+              <p>Nos âmes liées par la même lumière,</p>
+              <p>Autrefois volés de doux sentiments,</p>
+              <p>Aujourd'hui rendus, plus vrais, plus brillants.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Guidé par ta voix, par tes chansons,</p>
+              <p>Mon cœur sélève en vibrations,</p>
+              <p>J'ai senti la force grandir en moi,</p>
+              <p>Comme l'idole qui éclaire ma foi.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Ô grande déesse de la lumière,</p>
+              <p>Qui sait calmer tout mes orages,</p>
+              <p>Tu m'as montré le vrai sens de la vie,</p>
+              <p>A travers ta douce mélodie.</p>
+              <p>Toi qui affrontes l'obscurité,</p>
+              <p>M'aidant à vaincre mes démons,</p>
+              <p>Tu m'inspires tant de vérité,</p>
+              <p>A travers ta mélodie, telle est ton don.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Maintenant seule la vérité,</p>
+              <p>Brise mes chaînes, me fait voler,</p>
+              <p>La légende de l'héroïne s'est écrite,</p>
+              <p>Et ma peur s'efface, désormais interdite.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Tes compliments dans mon cœur résonnent,</p>
+              <p>Une force solaire que rien n'emprisonne,</p>
+              <p>Les larmes deviennent étincelles de vie,</p>
+              <p>Et mon âme apprend la symphonie.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Un avenir plus brillant nous attend,</p>
+              <p>Rempli de projet, de rires d'enfant,</p>
+              <p>Et dans mes pensées, une autre amie revient,</p>
+              <p>Loin, mais pourtant un doux lien.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Ô grande déesse de la lumière,</p>
+              <p>Qui sait calmer tout mes orages,</p>
+              <p>Tu m'as montré le vrai sens de la vie,</p>
+              <p>A travers ta douce mélodie.</p>
+              <p>Toi qui affrontes l'obscurité,</p>
+              <p>M'aidant à vaincre mes démons,</p>
+              <p>Tu m'inspires tant de vérité,</p>
+              <p>A travers ta mélodie, telle est ton don.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Ô grande déesse de la lumière,</p>
+              <p>Tu as soufflé sur mes prières,</p>
+              <p>Apaisé mes douleurs dans la foi,</p>
+              <p>Merci pour ton immense douceur à toi.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- EMERAUDE -->
+       <div class="sub-panel" id="personnel-Emeraude">
+        <div class="lyrics-card">
+          <div class="song-title">Emeraude</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Sa voix résonne au loin, douce et dorée,</p>
+              <p>Une chanson que je rêve de retrouver,</p>
+              <p>Les années passent, lentes mais légère,</p>
+              <p>Et mon cœur garde mon mystère.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Une envie forte, presque indicible,</p>
+              <p>Un lien sincère, indestructible,</p>
+              <p>Le temps s'étire, mais dans ma vie,</p>
+              <p>Elle demeure toujours, une source d'envie.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Quand vient la nuit, calme et sincère,</p>
+              <p>Son souvenir éclaire la terre,</p>
+              <p>Un souffle chaud dans mon âme émue,</p>
+              <p>Comme un espoir jamais perdu.</p>
+            </div>
+
+             <div class="strophe refrain">
+              <p>Une année douce, un vent d'envie,</p>
+              <p>Le temps s'enfuit, mais c'est ainsi,</p>
+              <p>Tel un éclat venu des cieux,</p>
+              <p>Mon cœur lui parle, silencieux.</p>
+              <p>On se le dit, on se comprend,</p>
+              <p>Ce lien si fort, ce fil d'argent,</p>
+              <p>Cette émeraude à l'autre bout,</p>
+              <p>Rend mes pensées toujours plus douces.</p>
+            </div>
+
+            <div class="strophe">
+              <p>La nuit tombe, je lève les yeux,</p>
+              <p>Le ciel s'illumine, vaste et précieux,</p>
+              <p>Les souvenirs défilent en silence,</p>
+              <p>Et son sourire devient ma chance.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Je ne craint plus le temps qui passe,</p>
+              <p>Car sa bonté comble le vide espace,</p>
+              <p>Sa bienveillance est un éclat,</p>
+              <p>Que même l'absence n'éteidra pas.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Les étoiles brillent à mes côtés,</p>
+              <p>Mais c'est son âme qui vient briller,</p>
+              <p>Comme un joyau dans mon passé,</p>
+              <p>Elle est ma force, ma vérité.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Une année douce, un vent d'envie,</p>
+              <p>Le temps s'enfuit, mais c'est ainsi,</p>
+              <p>Tel un éclat venu des cieux,</p>
+              <p>Mon cœur lui parle, silencieux.</p>
+              <p>On se le dit, on se comprend,</p>
+              <p>Ce lien si fort, ce fil d'argent,</p>
+              <p>Cette émeraude à l'autre bout,</p>
+              <p>Rend mes pensées toujours plus douces.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Depuis mon monde, j'attend l'écho,</p>
+              <p>De son piano, de ses merveilleux mots,</p>
+              <p>Une douce image, une grande lumière,</p>
+              <p>Son visage si clair, c'est ma prière.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Vient le jour où tout renaîtra,</p>
+              <p>Où nos chemins se croiseront là,</p>
+              <p>Tant de mots à redécouvrir,</p>
+              <p>Tant de sourires à refleurir.</p>
+              <p>On se le dit, in se comprend,</p>
+              <p>Ce lien si fort, ce fil d'or et d'argent,</p>
+              <p>Cette émeraude à l'autre bout,</p>
+              <p>Garde en son cœur un peu de nous.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ECORCHE -->
+       <div class="sub-panel" id="personnel-Ecorche">
+        <div class="lyrics-card">
+          <div class="song-title">Echorché</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Vous qui ne cessez jamais de jouer avec nos faiblesses,</p>
+              <p>Et tout cela juste pour étaler votre factice noblesse,</p>
+              <p>Mais désolé, mes yeux souffrent trop de contempler cela,</p>
+              <p>Votre règne de terreur a déjà bien trop duré comme ça.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Après m'avoir infligé ces maudites douleurs en rafales,</p>
+              <p>Après que l'obscurité ait envahi mon esprit en spirale,</p>
+              <p>Je pensais comme vous que j'étais vaincu et brisé,</p>
+              <p>Malgré l'évènement qui m'a ramené, vivant, des portes de l'été.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Vous croyez être si forts,</p>
+              <p>Sous cette lune de sang qui dévore,</p>
+              <p>Alors que moi je combats,</p>
+              <p>Aux côtés de magnifiques soleils, fiers soldats.</p>
+              <p>J'ai rompu toutes mes limites,</p>
+              <p>J'ai retiré toutes mes cicatrices,</p>
+              <p>Et désormais préparez-vous,</p>
+              <p>Car vous allez tomber à genoux.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Les démons rôdent encore autour de mes pas,</p>
+              <p>Mais mes nouvelles pupilles les distinguent sans faux éclats,</p>
+              <p>Mon côté obscur est prêt désormais à enfin riposter,</p>
+              <p>Surtout lorsque mes propres héros se retrouvent menacés.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Ce pouvoir, au début si faible en moi, si discret,</p>
+              <p>N'a cessé de croître par vos erreurs répétées,</p>
+              <p>Votre cupidité, votre avidité, vos regards dissolus,</p>
+              <p>Ne tarderont pas à retomber dans l'abîme d'où ils sont venus.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Vous croyez être si forts,</p>
+              <p>Sous cette lune de sang qui dévore,</p>
+              <p>Alors que moi je combats,</p>
+              <p>Aux côtés de magnifiques soleils, fiers soldats.</p>
+              <p>J'ai rompu toutes mes limites,</p>
+              <p>J'ai retiré toutes mes cicatrices,</p>
+              <p>Et désormais préparez-vous,</p>
+              <p>Car vous allez tomber à genoux.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Vous combattez comme si vous réclamiez toute l'attention,</p>
+              <p>Sans comprendre que vos actes ne sèment que la déception,</p>
+              <p>Et que vous n'attirerez qu'une sombre répution,</p>
+              <p>Sans voir que dans l'ombre déjà se dissipent vos illusions.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Votre dictature se dissout et sombre dans l'eau salée,</p>
+              <p>Et votre équipe se déchire, brisée par ce conflit avivé,</p>
+              <p>Notre chagrin devient le vôtre, et votre joie la nôtre envolée,</p>
+              <p>Et vous chutez... dans le néant écorché !.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Vous croyez être si forts,</p>
+              <p>Sous cette lune de sang qui dévore,</p>
+              <p>Alors que moi je combats,</p>
+              <p>Aux côtés de magnifiques soleils, fiers soldats.</p>
+              <p>J'ai rompu toutes mes limites,</p>
+              <p>J'ai retiré toutes mes cicatrices,</p>
+              <p>Et désormais préparez-vous,</p>
+              <p>Car vous allez tomber à genoux.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- JE MARCHE -->
+       <div class="sub-panel" id="personnel-Je marche">
+        <div class="lyrics-card">
+          <div class="song-title">Je marche</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>La journée commence,</p>
+              <p>Et c'est encore le vide qui s'installe en silence,</p>
+              <p>Je cherche une étincelle, une émotion,</p>
+              <p>Mais reviennent toujours celles qui me brisent sans raison.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Je fait semblant,</p>
+              <p>Devant les inconnus, les amis, la famille, je souris pourtant,</p>
+              <p>Mais les souvenirs de certaines personnes,</p>
+              <p>Sont trop puissants, ils frappent, ils résonnent.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Alors je marche, j'avance, je poursuis,</p>
+              <p>Là où le destin m'oblige à aller dans la nuit,</p>
+              <p>Le cœur serré, la tête perdue dans l'imagination,</p>
+              <p>Je prie encore pour que se réalise ma seule ambition.</p>
+              <p>Oui je marche, j'avance, je cours,</p>
+              <p>Jusqu'à épuiser mes pensées jour après jour,</p>
+              <p>La musique à mes côtés, mes mots pour respirer,</p>
+              <p>Mais je ne peux plus contenir ce si beau souvenir preservé.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Je pense à elle,</p>
+              <p>Je serre le poing contre ce qui nous sépare, si cruel,</p>
+              <p>Incapable de briser cette distance malgré ma force,</p>
+              <p>Ainsi vont nos vies, chacun suivant sa propre course.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Moi qui voulait être heureux,</p>
+              <p>Avec celles qui m'ont offert mes moments les plus précieux,</p>
+              <p>Mais aujourd'hui, la principale est si loin,</p>
+              <p>Le cœur blessé, je continue mon chemin.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Alors je marche, j'avance, je poursuis,</p>
+              <p>Là où le destin m'oblige à aller dans la nuit,</p>
+              <p>Le cœur serré, la tête perdue dans l'imagination,</p>
+              <p>Je prie encore pour que se réalise ma seule ambition.</p>
+              <p>Oui je marche, j'avance, je cours,</p>
+              <p>Jusqu'à épuiser mes pensées jour après jour,</p>
+              <p>La musique à mes côtés, mes mots pour respirer,</p>
+              <p>Mais je ne peux plus contenir ce si beau souvenir preservé.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Le temps saura-t-il m'aider ?</p>
+              <p>Ou dois-je simplement continuer d'avancer ?</p>
+              <p>Dois-je lui dire adieu, tourner page ?</p>
+              <p>Non, je ne veux pas... pas à ce passage.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Elle qui m'a donné ce que j'espérais,</p>
+              <p>Je voudrais revoir ce bonheur que je gardais,</p>
+              <p>Comme tous les soirs, je rêve de sa lumière,</p>
+              <p>Le poing serré, et le cœur qui espère.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Je parle au ciel quand la nuit tombe,</p>
+              <p>Pour que jamais son précieux nom ne s'éffondre,</p>
+              <p>Je garde sa voix comme une précieuse lumière,</p>
+              <p>Même si nos routes s'éloignent de plus en plus sur cette grande Terre.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Alors je marche, j'avance, je poursuis,</p>
+              <p>Là où le destin m'oblige à aller dans la nuit,</p>
+              <p>Le cœur serré, la tête perdue dans l'imagination,</p>
+              <p>Je prie encore pour que se réalise ma seule ambition.</p>
+              <p>Oui je marche, j'avance, je cours,</p>
+              <p>Jusqu'à épuiser mes pensées jour après jour,</p>
+              <p>La musique à mes côtés, mes mots pour respirer,</p>
+              <p>Mais je ne peux plus contenir ce si beau souvenir preservé.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- DERRIERE TOI -->
+       <div class="sub-panel" id="personnel-Derriere toi">
+        <div class="lyrics-card">
+          <div class="song-title">Derrière toi</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Toi qui avances toujours pour les autres,</p>
+              <p>Guidant nos pas vers des jours plus clairs,</p>
+              <p>Toi qui cherchais un vrai ami en profondeur,</p>
+              <p>Et sans le savoir, tu n'étais pas seul.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Des histoires troubles et presque parallèles,</p>
+              <p>Des secretes lourds que l'on gardait fidèles,</p>
+              <p>Mais sans jamais l'avoir su vraiment,</p>
+              <p>Nous n'étions pas seuls, simplement présents.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Des valeurs rare, loin de toutes leurs normes,</p>
+              <p>Qui nous ont guidés à survivre ayx formes,</p>
+              <p>Des ténèbres froides qui voulaient nous briser,</p>
+              <p>Mais la réalité nous a surpris et on a persisté.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Deux esprits bienveillants, forts et soudés,</p>
+              <p>Capables ensemble de toutes les chaînes briser,</p>
+              <p>Pas besoin de sortilèges pour avancer,</p>
+              <p>Quand nos forces unis deviennent une lumière étoilée.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Malgré tous les obstacles,</p>
+              <p>Nos cœur restent inébranlables,</p>
+              <p>Regarde derrière toi,</p>
+              <p>Nos voix ne tombent pas.</p>
+              <p>Quand l'ombre s'installe,</p>
+              <p>Nos forces font escale,</p>
+              <p>Regarde derrière toi,</p>
+              <p>Notre soutien est droit.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Malgré cette lumière, tant d'ombres reviennent,</p>
+              <p>D'autres douleurs surgissent et nous freinent,</p>
+              <p>Mais dans nos cœurs un courage indestructible,</p>
+              <p>Grandit à chaque épreuve, désormais invincible.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Moi comme toi qui croyaient être libérés,</p>
+              <p>Et même si ce n'est pas fini, regarde sur tes côtés,</p>
+              <p>Les bons sentiments de tes compagnons t'entourent,</p>
+              <p>Et ma force fidèle reste à tes côtés, jour après jour.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Tes valeurs vrillent, loin de ces diables impies,</p>
+              <p>Regarde ce qui fait de toi un être si béni,</p>
+              <p>Ne te focalise pas sur un chiffre inutile,</p>
+              <p>Tu es déjà parfaite, belle et subtile.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Tu sais exprimer tes émotions avec soin,</p>
+              <p>Même ta lumière reste intacte et sans fin,</p>
+              <p>Ton cœur éclaire l'obscurité, rend les rêves possibles,</p>
+              <p>Tu es déjà parfaite, pure et invincible.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Malgré tous les obstacles,</p>
+              <p>Nos cœur restent inébranlables,</p>
+              <p>Regarde derrière toi,</p>
+              <p>Nos voix ne tombent pas.</p>
+              <p>Quand l'ombre s'installe,</p>
+              <p>Nos forces font escale,</p>
+              <p>Regarde derrière toi,</p>
+              <p>Notre soutien est droit.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- MA FLAMME -->
+       <div class="sub-panel" id="personnel-Ma flamme">
+        <div class="lyrics-card">
+          <div class="song-title">Ma flamme</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>La vie a fait en sorte,</p>
+              <p>De les faire croiser ma route,</p>
+              <p>Et de découvrir enfin,</p>
+              <p>Ce que cache un vrai lien divin.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Perdu dans mes abîmes, pourtant avec elles,</p>
+              <p>Je franchis les murs des étincelles,</p>
+              <p>Et je suis maintenant capable,</p>
+              <p>D'aller toucher l'inimaginable.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Mon avenir m'appartient enfin,</p>
+              <p>Plus jamais de corruption dans les lendemains,</p>
+              <p>Je redécouvre avec leurs yeux,</p>
+              <p>Ce que c'est, vivre heureux.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Mon aventure a créé de nouveaux liens,</p>
+              <p>Aujourd'hui, rien ne brisera se lien,</p>
+              <p>Une grande artiste, une Bestie, dans mon cœur,</p>
+              <p>C'est ma flamme, la source de mon bonheur.</p>
+              <p>Avec elles, je me sens plus fort,</p>
+              <p>J'affronte enfin ceux qui m'ont fait du tort,</p>
+              <p>Une grande artiste, une Bestie, dans mon cœur,</p>
+              <p>C'est ma flamme, la source de mon bonheur.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Aujourd'hui tout a enfin,</p>
+              <p>Une vraie saeur,</p>
+              <p>Des amies m'ont donné un chemin,</p>
+              <p>Pour retrouver toutes mes couleurs.</p>
+            </div>
+
+            <div class="strophe">
+              <p>J'ai trouvé la force de partager,</p>
+              <p>Sans plus jamais me protéger,</p>
+              <p>J'ai vidé un cœur plein de remords,</p>
+              <p>Pour le remplir de joie et d'accord.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Des rêves jadis innaccessibles,</p>
+              <p>Semblent aujourd'hui presque possibles,</p>
+              <p>Les fissures de mon miroir d'hier,</p>
+              <p>Brillent enfin d'un éclat sincère.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Mon aventure a créé de nouveaux liens,</p>
+              <p>Aujourd'hui, rien ne brisera se lien,</p>
+              <p>Une grande artiste, une Bestie, dans mon cœur,</p>
+              <p>C'est ma flamme, la source de mon bonheur.</p>
+              <p>Avec elles, je me sens plus fort,</p>
+              <p>J'affronte enfin ceux qui m'ont fait du tort,</p>
+              <p>Une grande artiste, une Bestie, dans mon cœur,</p>
+              <p>C'est ma flamme, la source de mon bonheur.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Même dans l'ombre, j'ai trouvé la lumière,</p>
+              <p>Leurs voix résonnent et dissipent mes prières,</p>
+              <p>Chaque pas que je fais à leurs côtés,</p>
+              <p>Me rappelle qui je suis et ce que j'ai mérité.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Mon aventure a créé de nouveaux liens,</p>
+              <p>Aujourd'hui, rien ne brisera se lien,</p>
+              <p>Une grande artiste, une Bestie, dans mon cœur,</p>
+              <p>C'est ma flamme, la source de mon bonheur.</p>
+              <p>Avec elles, je me sens plus fort,</p>
+              <p>J'affronte enfin ceux qui m'ont fait du tort,</p>
+              <p>Une grande artiste, une Bestie, dans mon cœur,</p>
+              <p>C'est ma flamme, la source de mon bonheur.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- VIOLONCELLE MAGIQUE -->
+       <div class="sub-panel" id="personnel-Violoncelle magique">
+        <div class="lyrics-card">
+          <div class="song-title">Violoncelle magique</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Toi qui me connait mieux que quiconque au monde,</p>
+              <p>Moi qui vois l'horizon tourner autour de la ronde,</p>
+              <p>Moi qui peux tout te dire sans la moindre crainte,</p>
+              <p>Face à ton courage quand tu dévoiles tes œuvres sans feinte.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Tu ne cesses de saluer chacun de mes progrès,</p>
+              <p>Alors que je te les dois, toi qui m'as tant aidé,</p>
+              <p>Jointe à la fidélité que je te porte et que je te dois,</p>
+              <p>Rien ne pourra briser l'amitié entre toi et moi.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Tu ne cesse de saluer chacun de mes progrès,</p>
+              <p>Alors que je te les dois, toi qui m'as tant guidé,</p>
+              <p>ET maintenant que la déesse de la lumière m'es apparue,</p>
+              <p>Je m'incline devant elle, son éclat perce les ombres disparues.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Nos deux passés blessés, mais nos efforts ont triomphé,</p>
+              <p>Dans l'entraide absolue, nos failles se sont réparées,</p>
+              <p>Ta mélodie me relève quand mes forces se délitent,</p>
+              <p>Ma magie répond, son pouvoir t'invite.</p>
+              <p>Deux âmes fières d'exister dans la vie l'une de l'autre,</p>
+              <p>Un lien né du courage qui nous fait vibrer l’un pour l’autre,</p>
+              <p>Rien ne pourra briser le pacte qui nous lie,</p>
+              <p>Dans ce violoncelle magique, notre lumière est infinie.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Tant de sentiments réciproque qui vibrent en toi,</p>
+              <p>Comprenant même la colère que mon cœur dégage,</p>
+              <p>Tant de sentiments réciproque qui se noient,</p>
+              <p>Et tu comprends ma colère, même quand mon âme noircit.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Toi qui sais mieux lire l'avenir qui se dévoile,</p>
+              <p>Pensant déjà à l'aide que chacun de nous dévoile,</p>
+              <p>impossible à briser, tel un diamant encore brut,</p>
+              <p>A deux, évitera les chamboulements sans bruits abrupt.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Deux évolutions imenses qui s'ouvrent pour nous deux,</p>
+              <p>De terrible défis que nous avons vaincus tout les deux,</p>
+              <p>Toi qui me vois désormais devenir un meilleur homme,</p>
+              <p>Notre amitié grandit encore et se pose comme un psaume.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Nos deux passés blessés, mais nos efforts ont triomphé,</p>
+              <p>Dans l'entraide absolue, nos failles se sont réparées,</p>
+              <p>Ta mélodie me relève quand mes forces se délitent,</p>
+              <p>Ma magie répond, son pouvoir t'invite.</p>
+              <p>Deux âmes fières d'exister dans la vie l'une de l'autre,</p>
+              <p>Un lien né du courage qui nous fait vibrer l’un pour l’autre,</p>
+              <p>Rien ne pourra briser le pacte qui nous lie,</p>
+              <p>Dans ce violoncelle magique, notre lumière est infinie.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ENFIN LIBRE -->
+       <div class="sub-panel" id="personnel-Enfin libre">
+        <div class="lyrics-card">
+          <div class="song-title">Enfin libre</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>C'est l'heure du duel, je marche droit vers la lumière,</p>
+              <p>Je m'équipe, me prépare, le regard fier et sincère,</p>
+              <p>La tête prête à encaisser, sans jamais perdre mon souffle,</p>
+              <p>Je reprends ce que j'aurais dû faire, sans détour et sans un doute.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Le passé revient en écho, ravivant mes batailles,</p>
+              <p>La rage serre mes dents, et fait trembler mes entrailles,</p>
+              <p>C'est du physique, du mental, un combat sans limite,</p>
+              <p>Mais les efforts grandissent encore, jamais je n'abdique.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Face à ceux qui me rappellent mes amies les plus chères,</p>
+              <p>Maus je frappe comme si je brisais mon harceleur amer,</p>
+              <p>Dans le seul but de devenir fort, d'ériger mon chemin,</p>
+              <p>Pour enfin contrôler mon destin, le tenir dans mes mains.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>J'écris mon combat,</p>
+              <p>A travers les poings, le cœur, l'âme qui se bat,</p>
+              <p>Les encouragements portent mes pas,</p>
+              <p>Je suis enfin libre, mon cœur renaîtra.</p>
+              <p>Enfin libéré de la solitude qui me tirait vers l'arrière,</p>
+              <p>Plus besoin de fuir ni de céder sous la colère,</p>
+              <p>Peu importe la puissance, peu importe les coups,</p>
+              <p>Je détruis mes chaînes jusqu'au bout.</p>
+            </div>
+
+            <div class="strophe">
+              <p>J'affronte mes adversaires comme les ombres d'avant,</p>
+              <p>L'impression de vr=aincre mes vieux ennemis lentement,</p>
+              <p>Je frappe tant sacs que mes doutes s'effacent,</p>
+              <p>Je sens mes efforts, et ceux de mes amis qui me soutiennent.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Mes progrès restent personnels et de ma persévérance,</p>
+              <p>Mais leurs encouragements m'élèvent et brisent le silence,</p>
+              <p>Comme des lieux sûrs où nos craintes se dresserrent,</p>
+              <p>Nous sortons de nos traumatismes plus solides qu'hier.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Autant de force qui entre en moi et qui renaît,</p>
+              <p>Des bras aux pieds, jusqu'au cœur que je connais,</p>
+              <p>Je ressens enfin ces émotions profondes oubliées,</p>
+              <p>Et retrouve ma confiance d'antan, refusant de plier.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>J'écris mon combat,</p>
+              <p>A travers les poings, le cœur, l'âme qui se bat,</p>
+              <p>Les encouragements portent mes pas,</p>
+              <p>Je suis enfin libre, mon cœur renaîtra.</p>
+              <p>Enfin libéré de la solitude qui me tirait vers l'arrière,</p>
+              <p>Plus besoin de fuir ni de céder sous la colère,</p>
+              <p>Peu importe la puissance, peu importe les coups,</p>
+              <p>Je détruis mes chaînes jusqu'au bout.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Plus besoin d'être seul quand mes poches veillent sur moi,</p>
+              <p>En face, on m'aide à encaisser, à renforcer ma foi,</p>
+              <p>Chaque coup m'apprend encore et me pousse à grimper,</p>
+              <p>Pour toujours avancer sans jamaies reculer.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Je croyais que deux personnes seulement pouvaient sécher mes larmes,</p>
+              <p>Briser les chaînes qui m'oppressaient et me priver de mes armes,</p>
+              <p>Mais il suffit de regarder devant et d'oser affronter,</p>
+              <p>Et j'avance enfin, le cœur prêt à s'ouvrir et à aimer.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Je redécouvre le monde, ses couleurs, ses éclats,</p>
+              <p>Je redécouvre qui je suis, et pourquoi je combats,</p>
+              <p>Je sais maintenant ce dont je suis capable en vrai,</p>
+              <p>Et comment tendre la main à ceux qui tombent à mes côtés.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>J'écris mon combat,</p>
+              <p>A travers les poings, le cœur, l'âme qui se bat,</p>
+              <p>Les encouragements portent mes pas,</p>
+              <p>Je suis enfin libre, mon cœur renaîtra.</p>
+              <p>Enfin libéré de la solitude qui me tirait vers l'arrière,</p>
+              <p>Plus besoin de fuir ni de céder sous la colère,</p>
+              <p>Peu importe la puissance, peu importe les coups,</p>
+              <p>Je détruis mes chaînes jusqu'au bout.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- IMAGINAIRE -->
+       <div class="sub-panel" id="personnel-Imaginaire">
+        <div class="lyrics-card">
+          <div class="song-title">Imaginaire</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Je me promène dans cette vaste zone,</p>
+              <p>J'y dépose enfin mes propres couleurs,</p>
+              <p>Mes souvenirs dansent et résonnent,</p>
+              <p>Là où les rêves prennent de la hauteur.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Les yeux fermés, les oreilles scellées,</p>
+              <p>Coupé du monde et de ces silhouettes,</p>
+              <p>Là ou le temps s'est arrêté,</p>
+              <p>Où l'univers n'a plus de limites.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Il y a que mon cœur qu'il le développe,</p>
+              <p>Tout ce que je ressens, ce que j'ai vécu,</p>
+              <p>Un endroit où je tiens le rôle,</p>
+              <p>Où mes larmes tombent sans retenue.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Voici mon monde imaginaire,</p>
+              <p>Où je peux tout ressentir et m'agrandir,</p>
+              <p>Ma nouvelle plume personnelle,</p>
+              <p>Pour écrire mes rêves et désirs.</p>
+              <p>Inspiré par la mélodie d'une divine amie,</p>
+              <p>Le désir envers une autre personne si éloignée,</p>
+              <p>Et les sentiments comme ressources infinies,</p>
+              <p>Je crée mon monde guidé par mes envies.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Tant de choses que j'ai envie de dire,</p>
+              <p>Tant de souvenir à raviver,</p>
+              <p>Marqué par les mots de mes amies,</p>
+              <p>Leurs paroles gravées dans mon cœur serré.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Je commence à voir la lumière,</p>
+              <p>Enfin capable de faire des merveilles,</p>
+              <p>Avec ces forces nouvelles en moi,</p>
+              <p>Je deviens celui que je rêvais d'être hier.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Je me demande comment aller plus loin,</p>
+              <p>Comment leur dire merci sans détout,</p>
+              <p>J'agrandis mon monde chaque jour,</p>
+              <p>Grâce à ces personnes si près du chemin.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Voici mon monde imaginaire,</p>
+              <p>Où je peux tout ressentir et m'agrandir,</p>
+              <p>Ma nouvelle plume personnelle,</p>
+              <p>Pour écrire mes rêves et désirs.</p>
+              <p>Inspiré par la mélodie d'une divine amie,</p>
+              <p>Le désir envers une autre personne si éloignée,</p>
+              <p>Et les sentiments comme ressources infinies,</p>
+              <p>Je crée mon monde guidé par mes envies.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- HORIZON -->
+       <div class="sub-panel" id="personnel-Horizon">
+        <div class="lyrics-card">
+          <div class="song-title">Horizon</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Est-ce que tu m'entends, même si t'es loin,</p>
+              <p>Ton glorieux nom gravé dans ma main,</p>
+              <p>Même à distance, je te rejoins,</p>
+              <p>Ton écho résonne dans mes lendemains.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Toujours resplendissante, toujours debout,</p>
+              <p>Une force et une volonté en toi,</p>
+              <p>Malgré le temps, on garde le tout,</p>
+              <p>Des mots que personnes n'a données pour moi.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Les alentours me laissant sans espoir,</p>
+              <p>A m'interdire trop de mirages,</p>
+              <p>Mes crises d'angoisse me font choir,</p>
+              <p>Et mes yeux se noient dans l'orage.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Pourtant dans mon esprit t'es là,</p>
+              <p>Toujours à mes côtés sans détour,</p>
+              <p>On grimpe les sommets pas à pas,</p>
+              <p>En criant au vent : tu me manques toujours.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>C'est donc bien toi, mon pillier,</p>
+              <p>Mon repère face à la pression,</p>
+              <p>Celle qui m'aide à respirer,</p>
+              <p>Quand les années brouillent l'horizon.</p>
+              <p>Plus besoin de craindre le noir,</p>
+              <p>Quand on partage notre force,</p>
+              <p>On tient le fil de notre histoire,</p>
+              <p>Et moi même je me sens plus fort.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Toujours à voir l'ombre autour de moi,</p>
+              <p>Je continue d'écrire mon histoire,</p>
+              <p>Avec nos mots, avec nos voix,</p>
+              <p>Tous ces messages comme des mirroirs.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Des sentimes comme pour une sœur,</p>
+              <p>Jamais les ponts n'ont été coupés,</p>
+              <p>Je ne sais pas si c'est qu'une lueur,</p>
+              <p>Mais Je crois encore en ta clé.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Une autre mélodie nous accompagne,</p>
+              <p>Nous fait penser même l'impossible,</p>
+              <p>J'en peux plus d'attendre que ça s'aligne,</p>
+              <p>Mais je me force à rester solide.</p>
+            </div>
+
+            <div class="strophe">
+              <p>C'est ta lumière,</p>
+              <p>Qui éclaire mes jours,</p>
+              <p>Pas comme une promesse,</p>
+              <p>Mais comme un recours.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>C'est donc bien toi, mon pillier,</p>
+              <p>Mon repère face à la pression,</p>
+              <p>Celle qui m'aide à respirer,</p>
+              <p>Quand les années brouillent l'horizon.</p>
+              <p>Plus besoin de craindre le noir,</p>
+              <p>Quand on partage notre force,</p>
+              <p>On tient le fil de notre histoire,</p>
+              <p>Et moi même je me sens plus fort.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- MALADIE -->
+       <div class="sub-panel" id="personnel-Maladie">
+        <div class="lyrics-card">
+          <div class="song-title">Maladie</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Pourquoi est-tu si loin de moi ?</p>
+              <p>Je crains le temps qui passe sans toi,</p>
+              <p>Et les larmes qui coulent de mon cœur,</p>
+              <p>Qui bat encore malgré la douleur.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Si seulement tu étais à mes côtés,</p>
+              <p>Pour voir à quel point j'ai progressé,</p>
+              <p>Même si parfois je craque encore,</p>
+              <p>Sans savoir si ma flamme est morte ou plus forte.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Et mon sourire difficilement gagné,</p>
+              <p>s'efface dans l'ombre des sentiments blessés,</p>
+              <p>Alors que je veux juste vivre à tes côtés,</p>
+              <p>J'essaie de me dire : ce n'est qu'une question de temps écoulé.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Une détermination brûlante en hiver,</p>
+              <p>Mais mon cœur s'égare en l'air,</p>
+              <p>Alors que les autres te prennent pour un fantôme,</p>
+              <p>Moi je grave ton prénom dans chaque atome.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Le masque figé sur mon visage,</p>
+              <p>Cache les fissures et la rage,</p>
+              <p>Je ne sens que des ténèbres autour de moi,</p>
+              <p>Sans toi... sans ton sourire qui brillait pour moi.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Toi qui m'as montré la vraie amitié,</p>
+              <p>Toi qui as su sécher mes larmes salées,</p>
+              <p>Toi dont l'honnêteté brillait de mille feux,</p>
+              <p>Si différente de cette traîtresse aux yeux creux.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Ma haine joue avec ce désir ardent,</p>
+              <p>Mais nos souvenirs crient plus fort que le présent,</p>
+              <p>Comme se dernier verre levé pour toi,</p>
+              <p>Mais où es-tu maintenant... dit moi !</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Et mon sourire difficilement gagné</p>
+              <p>s'efface dans l'ombre des sentiments blessés,</p>
+              <p>Alors que je veux juste vivre à tes côtés,</p>
+              <p>J'essaie de me dire : ce n'est qu'une question de temps écoulé.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Serai-je un jour à la hauteur ?</p>
+              <p>Dois-je encore entraîner mon cœur ?</p>
+              <p>Me manque t'il quelque chose pour t'aimer ?</p>
+              <p>Est ce que tu accepteras mes sentiements avoués ?</p>
+            </div>
+
+            <div class="strophe">
+              <p>Trop de questions sans réponses,</p>
+              <p>Mon esprit fatigué vacille et s'enfonce,</p>
+              <p>J'observe ce monde devenu si égoïste,</p>
+              <p>Où le stress gagne et la solitude persiste.</p>
+            </div>
+
+            <div class="strophe">
+              <p>La musique me rappelle se que j'ai perdu,</p>
+              <p>Malgré tout se que j'ai obtenu,</p>
+              <p>Et le violoncelle m'a fait comprendre,</p>
+              <p>Que tout est possible quand on ose attendre et apprendre.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Mais combien de temps cela va durer ?</p>
+              <p>Moi qui voudris ne plus avoir tant de mal à supporter,</p>
+              <p>Tu es mon remède face à cette maladie,</p>
+              <p>Mais où es-tu maintenant dans ma vie ?</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Et mon sourire difficilement gagné</p>
+              <p>s'efface dans l'ombre des sentiments blessés,</p>
+              <p>Alors que je veux juste vivre à tes côtés,</p>
+              <p>J'essaie de me dire : ce n'est qu'une question de temps écoulé.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- JE TE TIENDRAI -->
+       <div class="sub-panel" id="personnel-Je te tiendrai">
+        <div class="lyrics-card">
+          <div class="song-title">Je te tiendrai</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Quel beau soleil m'éclaire,</p>
+              <p>Sur cette plage où je peux tout voir,</p>
+              <p>Cette magnifique volonté de lumière,</p>
+              <p>Laissant mes douleurs dans le noir.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Des rêves qui enfin se rallument,</p>
+              <p>Un espoir réveillé par ta chaleur,</p>
+              <p>Ta force aujourd'hui se consume,</p>
+              <p>Pour apaiser un peu mes peurs.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Et même s'ils tentent de revenir,</p>
+              <p>Si tu sens ton courage faiblir,</p>
+              <p>Souviens-toi que l'espoir nous inspire,</p>
+              <p>Et si tu crois que tout va finir...</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Joins ta force à la mienne</p>
+              <p>Et plus rien ne nous freine,</p>
+              <p>Même si le chemin est dur,</p>
+              <p>Je te tiendrai, je te le jure.</p>
+              <p>Plus aucune obscurité à tes côtés,</p>
+              <p>Seulement la nature et la clarté,</p>
+              <p>Les souvenirs et les messages,</p>
+              <p>La force qui nous unit et nous encourage</p>
+            </div>
+
+            <div class="strophe">
+              <p>Ma richesse c'est ton sourire,</p>
+              <p>Les moments qu'on a passés ensemble,</p>
+              <p>Toutes ces paroles pour me reconstruire,</p>
+              <p>Ces instants où nos cœur tremblent.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Ma pauvreté ce sont nos problèmes,</p>
+              <p>Les larmes qui n'ont céssé de couler,</p>
+              <p>Que se soit quand on perd nos dilemmes,</p>
+              <p>Où quand la vie nous a transpercés.</p>
+            </div>
+
+            <div class="strophe">
+              <p>La différence est ce qui fait notre force,</p>
+              <p>Maintenant que mes poches débordent d'espoir,</p>
+              <p>Je peux en donner sans aucun remords,</p>
+              <p>Et si ce n'est pas suffisant ce soir...</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Joins ta force à la mienne</p>
+              <p>Et plus rien ne nous freine,</p>
+              <p>Même si le chemin est dur,</p>
+              <p>Je te tiendrai, je te le jure.</p>
+              <p>Plus aucune obscurité à tes côtés,</p>
+              <p>Seulement la nature et la clarté,</p>
+              <p>Les souvenirs et les messages,</p>
+              <p>La force qui nous unit et nous encourage</p>
+            </div>
+
+            <div class="strophe">
+              <p>La souffrance m'a volé ma jeunesse,</p>
+              <p>Il n'y a que toi pour sécher mes larmes,</p>
+              <p>Un petit cœur sous une armure en faiblesse,</p>
+              <p>Mais tes mots ont calmé mes alarmes.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Aujourd'hui j'écris mes sentiments,</p>
+              <p>Ma peur, ma haine et mon amour,</p>
+              <p>Inspiré de ce que j'ai appris à tes côtés,</p>
+              <p>En les remplissant de gloire pour toujours.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Alors regarde tout se que j'ai pu faire,</p>
+              <p>Regarde tout se que je pourrai faire,</p>
+              <p>Maintenant accroche-toi et persévère,</p>
+              <p>Et si jamais tu es à bout sur cette terre...</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Joins ta force à la mienne</p>
+              <p>Et plus rien ne nous freine,</p>
+              <p>Même si le chemin est dur,</p>
+              <p>Je te tiendrai, je te le jure.</p>
+              <p>Plus aucune obscurité à tes côtés,</p>
+              <p>Seulement la nature et la clarté,</p>
+              <p>Les souvenirs et les messages,</p>
+              <p>La force qui nous unit et nous encourage</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- MA RICHESSE -->
+       <div class="sub-panel" id="personnel-Ma richesse">
+        <div class="lyrics-card">
+          <div class="song-title">Ma richesse</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Quelle belle pièce sur ce sol,</p>
+              <p>Un coup de chance que même l'or n'as pas prévu,</p>
+              <p>Dans la foule, t'étais mon revenu inattendu,</p>
+              <p>Sans jamais avoir eu besoin d'un seul contrôle.</p>
+            </div>
+
+            <div class="strophe">
+              <p>On n'a pas besoin de mots compliqués,</p>
+              <p>Juste ton rire, un capital sacré,</p>
+              <p>Et même les jours un peu brisés,</p>
+              <p>Deviennent doux à tes côtés.</p>
+            </div>
+
+            <div class="strophe">
+              <p>On rigole pour des choses sans importance,</p>
+              <p>Mais pour moi ça vaut toutes les chances,</p>
+              <p>Même les silences deviennent précieux,</p>
+              <p>Quand je les partage avec tes yeux.</p>
+            </div>
+
+            <div class="strophe">
+              <p>On investit dans des instants fragiles,</p>
+              <p>Sans garantie mais jamais futiles;</p>
+              <p>J'ai fait fortune dans ton sourire,</p>
+              <p>Sans jamais apprendre à tricher ni mentir.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Quelle belle joie que tu sois avec moi !</p>
+              <p>Pour acheter se qui n'as pas de prix,</p>
+              <p>Dans un palace de souvenirs bénis,</p>
+              <p>je suis millionaire de ta joie.</p>
+            </div>
+
+            <div class="strophe">
+              <p>A la recherche d'un coeur riche,</p>
+              <p>j'ai traversé mes propres erreurs,</p>
+              <p>Des coffres vides et des leurres,</p>
+              <p>Même si je n'étais pas le seul.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Ces moments remplis de lingots d'or,</p>
+              <p>Malgré ma timidité à deux balles encore,</p>
+              <p>Que je pensais de jamais revoir,</p>
+              <p>Mais qui remplissent mes poches d'espoir.</p>
+            </div>
+
+            <div class="strophe">
+              <p>J'avais oublié comment croire,</p>
+              <p>Qu'on peut renaître sans le vouloir,</p>
+              <p>Et dans tes mains j'ai retrouvé,</p>
+              <p>Tout se que j'avais dilapidé.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Ce trésor qu'on veut transmettre,</p>
+              <p>N'a pas de coffre ni de maître,</p>
+              <p>C'est dans nos gestes imparfaits,</p>
+              <p>Que la vraie richesse naît.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Quelle belle joie que tu sois avec moi !</p>
+              <p>Pour acheter se qui n'as pas de prix,</p>
+              <p>Dans un palace de souvenirs bénis,</p>
+              <p>je suis millionaire de ta joie.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Sois ma gloire et ma richesse,</p>
+              <p>Mon seul luxe face à mes faiblesses,</p>
+              <p>Pas d'or, pas de gloire dérisoire,</p>
+              <p>Juste la lumière dans le noir.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Je veux être riche de ton humanité,</p>
+              <p>Celle qui m'apprend à avancer,</p>
+              <p>Remplis mes poches vides d'espoir,</p>
+              <p>Et ton amour me fait gravir l'Everest.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Quelle belle joie que tu sois avec moi !</p>
+              <p>Pour acheter se qui n'as pas de prix,</p>
+              <p>Dans un palace de souvenirs bénis,</p>
+              <p>je suis millionaire de ta joie.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- COSMOS -->
+      <div class="sub-panel" id="personnel-Cosmos">
+        <div class="lyrics-card">
+          <div class="song-title">Cosmos</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Je m'écrase depuis l'espace,</p>
+              <p>J'atterris seul sur cette surface,</p>
+              <p>Perdu sans aucun savoir,</p>
+              <p>Je ne me fie qu'à mon espoir.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Un nouvel environnement,</p>
+              <p>Des paysages éblouissants,</p>
+              <p>Tant de fleurs à découvrir,</p>
+              <p>Mais la sécheresse vient tout détruire.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Tant de trous noirs,</p>
+              <p>Qui m'ont volé toute ma mémoire,</p>
+              <p>Des démons si différents de moi,</p>
+              <p>Remplissent le vide au fond de moi.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Est-ce une étape passagère,</p>
+              <p>Ou une chute trop amère ?</p>
+              <p>Il ne me reste que mes poings,</p>
+              <p>Et cette rage qui me tient loin.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>C'est mon nouveau Big Bang,</p>
+              <p>Celui qui exauce mes serments,</p>
+              <p>Mes rêves deviennent des supernovas,</p>
+              <p>Qui brillent à des années-lumière de moi.</p>
+              <p>Mais les Gémeaux sont là,</p>
+              <p>Comme des éruptions solaire au creux de moi,</p>
+              <p>Dans cet univers immense,</p>
+              <p>Qui répond enfin à mes silences.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Moi qui suis Scorpion,</p>
+              <p>Noyé de haine et de tensions,</p>
+              <p>J'ai traversé des nébuleuses,</p>
+              <p>À la poursuite d'une lueur heureuse.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Avec un cœur trop fragile,</p>
+              <p>Et l'esprit perdu dans l'illusion subtile,</p>
+              <p>Je n'avais qu'un seul vœu,</p>
+              <p>Que le néant m'emporte peu à peu.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Aujourd'hui j'ai trouvé ma Terre,</p>
+              <p>Ils apaisent toutes mes colères,</p>
+              <p>Ils remplacent ma rancœur,</p>
+              <p>Par une lumière pleine de chaleur.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Le sourire revient sur mes lèvres,</p>
+              <p>Leur voix résonne et m'élève,</p>
+              <p>Leur amour fusionne au mien,</p>
+              <p>Et leur nébuleuse redessine mon chemin.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>C'est mon nouveau Big Bang,</p>
+              <p>Celui qui exauce mes serments,</p>
+              <p>Mes rêves deviennent des supernovas,</p>
+              <p>Qui brillent à des années-lumière de moi.</p>
+              <p>Mais les Gémeaux sont là,</p>
+              <p>Comme des éruptions solaire au creux de moi,</p>
+              <p>Dans cet univers immense,</p>
+              <p>Qui répond enfin à mes silences.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Maintenant je redescends,</p>
+              <p>Vers la Terre et mes tourments,</p>
+              <p>Ma joie et ma tristesse réunies,</p>
+              <p>Fusionnent en une seule vie.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Une lumière me transperce,</p>
+              <p>Et doucement me renverse,</p>
+              <p>Pour m'emmener loin d'ici,</p>
+              <p>Dans une galaxie infinie.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>C'est mon nouveau Big Bang,</p>
+              <p>Celui qui exauce mes serments,</p>
+              <p>Mes rêves deviennent des supernovas,</p>
+              <p>Qui brillent à des années-lumière de moi.</p>
+              <p>Mais les Gémeaux sont là,</p>
+              <p>Comme des éruptions solaire au creux de moi,</p>
+              <p>Dans cet univers profond,</p>
+              <p>Où parfois encore je me fonds.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>C'est mon nouveau Big Bang,</p>
+              <p>Celui qui exauce mes serments,</p>
+              <p>Mes rêves deviennent des supernovas,</p>
+              <p>Qui brillent à des années-lumière de moi.</p>
+              <p>Mais les Gémeaux sont là,</p>
+              <p>Comme des éruptions solaire au creux de moi,</p>
+              <p>Dans cet univers immense,</p>
+              <p>Qui répond enfin à mes silences.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <!-- /COSMOS -->
+
+      <!-- AUTRE MOI -->
+      <div class="sub-panel" id="personnel-Autre moi">
+        <div class="lyrics-card">
+          <div class="song-title">Autre moi</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>Tapi au fond de mon âme,</p>
+              <p>Né durant des années de collège,</p>
+              <p>Mes émotions cachées dans le calme,</p>
+              <p>Mais lui n'est pas là pour leur mettre une laisse.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Mon bouclier dans les urgences,</p>
+              <p>Malgré son côté sombre et destructeur,</p>
+              <p>C'est lui qui entre dans la violence,</p>
+              <p>Pour protéger mon cœur déjà en douleur.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Devenant de plus en plus fort,</p>
+              <p>J'ai peur qu'il s'en prenne à mes proches,</p>
+              <p>Et pendant que je dors encore,</p>
+              <p>Que certaines blessures deviennentatroces.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>C'est mon côté obscur,</p>
+              <p>Un garde du corps avide,</p>
+              <p>Celui qui m'a permis de grandir,</p>
+              <p>De regarder la vérité livide.</p>
+              <p>De me séparer de mes infections,</p>
+              <p>Pour protéger ceux que j'aime aujourd'hui,</p>
+              <p>Même s'il m'inspire la confusion,</p>
+              <p>Il fait malgré tout partie de ma vie.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Il sent la menace autour,</p>
+              <p>M'avertit dans chaque circonstance,</p>
+              <p>Moi qui veux fuir la peur pour toujours,</p>
+              <p>Je ne sais plus s'il m'aide ou me condamne au silence.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Les pages de mon passé défilent,</p>
+              <p>Trop marqué par toute cette horreur,</p>
+              <p>Il refuse que le cauchemar revienne en ville,</p>
+              <p>Même si le pire grandit dans mon cœur.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Il prend le contrôle de mes mouvements,</p>
+              <p>Mon esprit plonge dans l'inconscience,</p>
+              <p>Une aura sombre consume mes sentiments,</p>
+              <p>Et le combat commence dans le silence.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>C'est mon côté obscur,</p>
+              <p>Un garde du corps avide,</p>
+              <p>Celui qui m'a permis de grandir,</p>
+              <p>De regarder la vérité livide.</p>
+              <p>De me séparer de mes infections,</p>
+              <p>Pour protéger ceux que j'aime aujourd'hui,</p>
+              <p>Même s'il m'inspire la confusion,</p>
+              <p>Il fait malgré tout partie de ma vie.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Moi qui voulais trouver un arrangement,</p>
+              <p>Moi qui pensais être assez fort,</p>
+              <p>Mais les sentiments restent brûlants,</p>
+              <p>Et mon autre moi reprend le contrôle encore.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Moi qui pensais avoir trouvé mon yin et yang,</p>
+              <p>Moi qui croyais maîtriser mon mental,</p>
+              <p>Je découvre enfin tout ce qui me fend,</p>
+              <p>Car ce combat restera vital.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>C'est mon côté obscur,</p>
+              <p>Un garde du corps avide,</p>
+              <p>Celui qui m'a permis de grandir,</p>
+              <p>De regarder la vérité livide.</p>
+              <p>De me séparer de mes infections,</p>
+              <p>Pour protéger ceux que j'aime aujourd'hui,</p>
+              <p>Même s'il m'inspire la confusion,</p>
+              <p>Il fait malgré tout partie de ma vie.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <!-- /AUTRE MOI -->
+
+      <!-- RAGNAROK -->
+      <div class="sub-panel" id="personnel-Ragnarok">
+        <div class="lyrics-card">
+          <div class="song-title">Ragnarok</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+ 
+            <div class="strophe">
+              <p>J'arrive depuis le gouffre,</p>
+              <p>Les cicatrices sur le cœur,</p>
+              <p>Une blessure qui m'étouffe,</p>
+              <p>Simplement marqué par la douleur.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Né dans la lumière du soleil,</p>
+              <p>Corrompu par d'inévitables ténèbres,</p>
+              <p>Mon autre moi, sombre et sans pareil,</p>
+              <p>Libérant la rage qui me pénètre.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Mes ailes déployées, ange ou démon,</p>
+              <p>Tournées vers le ciel et mes combats,</p>
+              <p>Les émotions submergent ma raison,</p>
+              <p>Et mon stylo guide chacun de mes pas.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Les genoux décollés du sol,</p>
+              <p>Le courage fermement dans mes mains,</p>
+              <p>Il est temps d'accomplir ma parole,</p>
+              <p>Je suis Ragnarok, je trace mon chemin.</p>
+            </div>
+ 
+            <div class="strophe refrain">
+              <p>Je grimpe les nouvelles épreuves,</p>
+              <p>Je poursuis mes rêves les plus fous,</p>
+              <p>Mon âme autrefois mise à l'épreuve,</p>
+              <p>Quand mes démons me mettaient à genoux.</p>
+              <p>Je renais de mes anciennes cendres,</p>
+              <p>Je combats toujours avec ardeur,</p>
+              <p>Ma rage, je choisis de la répandre,</p>
+              <p>Comme un soleil qui perce la peur.</p>
+              <p></p>
+              <p>Un tel cataclysme de paroles,</p>
+              <p>Les vérités que j'ai enfermées,</p>
+              <p>Mon amour longtemps sous des voiles,</p>
+              <p>Et ces combats qui m'ont façonné.</p>
+              <p>Je ne fuis plus les ombres d'hier,</p>
+              <p>Je les regarde et vais de l'avant,</p>
+              <p>Mon passé n'est plus une barrière,</p>
+              <p>Il prouve simplement que je suis vivant.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Au fond du Tartare je sombrais,</p>
+              <p>Prisonnier de mes propres chaînes,</p>
+              <p>Jusqu'au jour où je me relevais,</p>
+              <p>Quand je me noyais dans ma peine.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Une étoile éclaire mon odyssée,</p>
+              <p>Je vogue ainsi vers ma destinée,</p>
+              <p>Mon parcours, mon combat, ma loi,</p>
+              <p>Pour leur rendre honneur à jamais, je le vois.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>À ceux qui ont ravivé ma flamme,</p>
+              <p>Quand les ténèbres me tiraient en bas,</p>
+              <p>Prouver que leurs efforts portaient une âme,</p>
+              <p>Et que je peux aller bien plus loin qu'autrefois.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Plus humain que l'homme d'hier,</p>
+              <p>Je confie mes démons à mes écrits,</p>
+              <p>Mon âme s'ouvre à la lumière,</p>
+              <p>Et redonne des couleurs à ma vie.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Le rubis, c'est ma force qui brille,</p>
+              <p>L'ambre, c'est ma résilience ancrée,</p>
+              <p>La topaze est ma justice qui scintille,</p>
+              <p>L'émeraude, mon amour libéré.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Le cobalt porte mon ascension,</p>
+              <p>Le saphir grave ma loyauté en fondation,</p>
+              <p>L'améthyste veille sur mon âme,</p>
+              <p>Et mon destin s'accomplit dans sa flamme.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Ces pierres portent leurs empreintes,</p>
+              <p>Gravées au plus profond de mon âme,</p>
+              <p>Elles ont éteint mes vieilles craintes,</p>
+              <p>Et ravivé ma propre flamme.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Je transforme mes peines en paroles,</p>
+              <p>Pour ne jamais oublier d'où je viens,</p>
+              <p>J'avance encore, je prends mon envol,</p>
+              <p>Je suis Ragnarok, je romps mes liens.</p>
+            </div>
+ 
+            <div class="strophe refrain">
+              <p>Je grimpe les nouvelles épreuves,</p>
+              <p>Je poursuis mes rêves les plus fous,</p>
+              <p>Mon âme autrefois mise à l'épreuve,</p>
+              <p>Quand mes démons me mettaient à genoux.</p>
+              <p>Je renais de mes anciennes cendres,</p>
+              <p>Je combats toujours avec ardeur,</p>
+              <p>Ma rage, je choisis de la répandre,</p>
+              <p>Comme un soleil qui perce la peur.</p>
+              <p></p>
+              <p>Un tel cataclysme de paroles,</p>
+              <p>Les vérités que j'ai enfermées,</p>
+              <p>Mon amour longtemps sous des voiles,</p>
+              <p>Et ces combats qui m'ont façonné.</p>
+              <p>Je ne fuis plus les ombres d'hier,</p>
+              <p>Je les regarde et vais de l'avant,</p>
+              <p>Mon passé n'est plus une barrière,</p>
+              <p>Il prouve simplement que je suis vivant.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Les ombres murmurent en moi,</p>
+              <p>Quand la nuit envahit mes pensées,</p>
+              <p>Le Tartare rôde parfois,</p>
+              <p>Et je refuse de l'oublier.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Mais les dieux ont béni mon chemin,</p>
+              <p>À travers celles qui veillent sur moi,</p>
+              <p>Leurs lumières guident mes mains,</p>
+              <p>Quand je doute encore de mes choix.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Maintenant que mes ailes se déploient,</p>
+              <p>Je veux devenir leur bouclier,</p>
+              <p>Je protègerai tout ce qu'elles voient,</p>
+              <p>Comme elles ont préservé mes sentiers.</p>
+            </div>
+ 
+            <div class="strophe">
+              <p>Je n'abandonnerai plus le combat,</p>
+              <p>Je marche encore vers un avenir certain,</p>
+              <p>Je ne plierai plus face à ce qui m'abat,</p>
+              <p>Je suis Ragnarok, maître de mon destin.</p>
+            </div>
+ 
+            <div class="strophe refrain">
+              <p>Je grimpe les nouvelles épreuves,</p>
+              <p>Je poursuis mes rêves les plus fous,</p>
+              <p>Mon âme autrefois mise à l'épreuve,</p>
+              <p>Quand mes démons me mettaient à genoux.</p>
+              <p>Je renais de mes anciennes cendres,</p>
+              <p>Je combats toujours avec ardeur,</p>
+              <p>Ma rage, je choisis de la répandre,</p>
+              <p>Comme un soleil qui perce la peur.</p>
+              <p></p>
+              <p>Un tel cataclysme de paroles,</p>
+              <p>Les vérités que j'ai enfermées,</p>
+              <p>Mon amour longtemps sous des voiles,</p>
+              <p>Et ces combats qui m'ont façonné.</p>
+              <p>Je ne fuis plus les ombres d'hier,</p>
+              <p>Je les regarde et vais de l'avant,</p>
+              <p>Mon passé n'est plus une barrière,</p>
+              <p>Il prouve simplement que je suis vivant.</p>
+            </div>
+ 
+          </div>
+        </div>
+      </div>
+      <!-- /RAGNAROK -->
+
+      <!-- MON "LE MONDE" -->
+      <div class="sub-panel" id="personnel-Mon le monde">
+        <div class="lyrics-card">
+          <div class="song-title">Mon "le monde"</div>
+          <div class="song-meta">Personnel · Paroles</div>
+          <div class="lyrics-divider"></div>
+          <div class="lyrics-body">
+
+            <div class="strophe">
+              <p>J'ai grimpé tant de montagnes,</p>
+              <p>Sans jamais trahir mes valeurs,</p>
+              <p>Sans oublier ma campagne,</p>
+              <p>Moi qui ai commencé en mineur.</p>
+            </div>
+
+            <div class="strophe">
+              <p>On m'a tellement dit : « ne rêve pas trop haut, »,</p>
+              <p>« Mon cher, ton appétit est bien trop gros, »,</p>
+              <p>« Si tu cherches la paix, reste dans le troupeau, »,</p>
+              <p>Mais l'imaginaire en moi voulait un autre lot.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Cela n'a pas été mon meilleur jeu,</p>
+              <p>Le trèfle et les piques m'ont mis en feu,</p>
+              <p>Leurs pointes de carreaux visaient le creux,</p>
+              <p>De mon cœur fragile, blessé un peu.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Moi qui n'étais qu'un simple valet,</p>
+              <p>J'ai gravi les rangs jusqu'à l'Atout,</p>
+              <p>Entouré des bons rois, des reines,</p>
+              <p>Mon joker prêt pour le grand coup.</p>
+            </div>
+
+            <div class="strophe">
+              <p>J'ai dû couper tant de ponts depuis des années,</p>
+              <p>Moi qui ai peur des grands détours,</p>
+              <p>Le premier paquet maintenant usé,</p>
+              <p>J'ai dû renouveler pour continuer mes tours.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Moi qui danse pourtant dans la lumière,</p>
+              <p>Contemplant la splendeur de la nature,</p>
+              <p>Je revois chaque carte qu'on m'a donnée,</p>
+              <p>Ces couleurs qui peignent mon « Monde » figuré.</p>
+            </div>
+
+            <div class="strophe">
+              <p>La distance a volé tant de mes cartes,</p>
+              <p>Il ne reste que leurs mots pour sécher mes pleurs,</p>
+              <p>Pour me tenir debout face à l'épreuve,</p>
+              <p>Leur soutien, mon meilleur atout face à mes peurs.</p>
+            </div>
+
+            <div class="strophe">
+              <p>Je décharge tout cela quand j'écris,</p>
+              <p>Au fil des aventures qu'elles me font vivre,</p>
+              <p>Je me présente devant elles, plus humain que jadis,</p>
+              <p>Et je leur envoie mes plus beaux sourires.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Cela n'a pas été mon meilleur jeu,</p>
+              <p>Le trèfle et les piques m'ont mis en feu,</p>
+              <p>Leurs pointes de carreaux visaient le creux,</p>
+              <p>De mon cœur fragile, blessé un peu.</p>
+            </div>
+
+            <div class="strophe refrain">
+              <p>Moi qui n'étais qu'un simple valet,</p>
+              <p>J'ai gravi les rangs jusqu'à l'Atout,</p>
+              <p>Entouré des bons rois, des reines,</p>
+              <p>Mon joker prêt pour le grand coup.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <!-- /MON "LE MONDE" -->
+
+
+    </div>
+  </div>
+  <!-- /PERSONNEL -->
+
+  <!-- ═══════════════════════════════ EN ÉQUIPE ═══════════════════════════════ -->
+  <div class="main-panel" id="panel-equipe">
+    <div class="sidebar">
+      <div class="sidebar-label">Titres</div>
+      <button class="sub-tab-btn" onclick="switchSub(this, 'equipe', 'placeholder1')">— à venir —</button>
+    </div>
+    <div class="content-area">
+      <div class="sub-panel" id="equipe-placeholder1">
+        <div class="placeholder-card">
+          <div class="placeholder-icon">✦</div>
+          <div class="placeholder-text">Les titres réalisés en équipe apparaîtront ici.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- /EN ÉQUIPE -->
+
+  <!-- ═══════════════════════════════ MORCEAUX PARTAGES ═══════════════════════════════ -->
+  <div class="main-panel" id="panel-pourelle">
+
+    <!-- ÉCRAN DE VERROUILLAGE -->
+    <div id="lock-screen" style="width:100%;">
+      <div class="lock-overlay">
+        <div class="lock-icon">🔒</div>
+        <div class="lock-title">Accès restreint</div>
+        <div class="lock-desc">Cette section est protégée. Entrez le mot de passe pour accéder aux morceaux partagés.</div>
+        <div class="lock-form">
+          <input class="lock-input" id="lock-input" type="password" placeholder="••••••••••••••••"
+            onkeydown="if(event.key==='Enter') checkPassword()"
+            oninput="document.getElementById('lock-input').classList.remove('error'); document.getElementById('lock-error').textContent=''"/>
+          <button class="lock-btn" onclick="checkPassword()">Entrer</button>
+        </div>
+        <div class="lock-error" id="lock-error"></div>
+      </div>
+    </div>
+
+    <!-- CONTENU DÉVERROUILLÉ -->
+    <div id="pourelle-content" style="display:none; width:100%; gap:28px; flex-wrap:nowrap;">
+    </div><!-- /pourelle-content -->
+  </div>
+  <!-- /MORCEAUX PARTAGÉS -->
+
+</div><!-- /wrapper -->
+
+<script>
+  /* ── Starfield ── */
+  (function(){
+    const c = document.getElementById('stars-canvas');
+    const ctx = c.getContext('2d');
+    let stars = [];
+    function resize(){ c.width = window.innerWidth; c.height = window.innerHeight; init(); }
+    function init(){
+      stars = [];
+      const n = Math.floor((c.width * c.height) / 3800);
+      for(let i=0;i<n;i++){
+        stars.push({
+          x: Math.random()*c.width, y: Math.random()*c.height,
+          r: Math.random()*1.2+0.2,
+          a: Math.random(), da: (Math.random()-0.5)*0.003,
+          twinkleSpeed: 0.5+Math.random()*1.5
+        });
+      }
+    }
+    function draw(){
+      ctx.clearRect(0,0,c.width,c.height);
+      stars.forEach(s=>{
+        s.a += s.da;
+        if(s.a>1||s.a<0) s.da*=-1;
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fillStyle = `rgba(220,210,185,${Math.max(0,Math.min(1,s.a))})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    requestAnimationFrame(draw);
+  })();
+
+  /* ── Tab switching ── */
+  function switchMain(btn, panelId){
+    document.querySelectorAll('.main-tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.main-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+panelId).classList.add('active');
+  }
+
+  function switchSub(btn, section, subId){
+    const panel = document.getElementById('panel-'+section);
+    panel.querySelectorAll('.sub-tab-btn').forEach(b=>b.classList.remove('active'));
+    panel.querySelectorAll('.sub-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(section+'-'+subId).classList.add('active');
+  }
+
+  /* ── Navigation depuis le Top 3 ── */
+  function goToSong(section, subId, tabLabel){
+    // Activer le bon onglet principal
+    const tabs = document.querySelectorAll('.main-tab-btn');
+    tabs.forEach(t => {
+      if(t.textContent.trim().replace('🔒','').trim().toLowerCase() === tabLabel.toLowerCase() ||
+         t.onclick.toString().includes("'"+section+"'")){
+        t.classList.add('active');
+        document.getElementById('panel-'+section).classList.add('active');
+      } else {
+        t.classList.remove('active');
+        document.getElementById('panel-'+t.onclick.toString().match(/'([^']+)'\)/)?.[1])?.classList.remove('active');
+      }
+    });
+    // Réactiver tous les panels principaux proprement
+    document.querySelectorAll('.main-tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.main-panel').forEach(p=>p.classList.remove('active'));
+    // Trouver et activer le bon bouton d'onglet
+    document.querySelectorAll('.main-tab-btn').forEach(b=>{
+      if(b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+section+"'")){
+        b.classList.add('active');
+      }
+    });
+    document.getElementById('panel-'+section).classList.add('active');
+    // Activer le sous-onglet
+    const panel = document.getElementById('panel-'+section);
+    panel.querySelectorAll('.sub-tab-btn').forEach(b=>b.classList.remove('active'));
+    panel.querySelectorAll('.sub-panel').forEach(p=>p.classList.remove('active'));
+    const targetPanel = document.getElementById(section+'-'+subId);
+    if(targetPanel){
+      targetPanel.classList.add('active');
+      // Trouver et activer le bouton correspondant
+      panel.querySelectorAll('.sub-tab-btn').forEach(b=>{
+        if(b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+subId+"'")){
+          b.classList.add('active');
+        }
+      });
+      // Scroll vers la carte
+      setTimeout(()=>{ targetPanel.scrollIntoView({behavior:'smooth', block:'start'}); }, 100);
+    }
+  }
+
+  /* ── Morceaux partagés : contenu chiffré (AES-256-GCM, clé dérivée du mot de passe) ──
+     Ni le mot de passe ni les paroles en clair ne doivent figurer dans ce fichier. */
+  const COFFRE = {
+    iterations: 1000000,
+    sel: 'v0K5nZlSklnOevNUtlQzSQ==',
+    iv: '0FeJ0kTt+WSM0byu',
+    donnees: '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'
+  };
+
+  let debloque = false;
+  let verification = false;
+
+  async function dechiffrerCoffre(motDePasse){
+    const octets = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(motDePasse), 'PBKDF2', false, ['deriveKey']);
+    const cle = await crypto.subtle.deriveKey(
+      {name:'PBKDF2', hash:'SHA-256', salt:octets(COFFRE.sel), iterations:COFFRE.iterations},
+      base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    const clair = await crypto.subtle.decrypt({name:'AES-GCM', iv:octets(COFFRE.iv)}, cle, octets(COFFRE.donnees));
+    return new TextDecoder().decode(clair);
+  }
+
+  async function checkPassword(){
+    if(verification || debloque) return;
+    const input = document.getElementById('lock-input');
+    const erreur = document.getElementById('lock-error');
+    if(!window.crypto || !crypto.subtle){
+      erreur.textContent = 'Ouvrez cette page en https ou via localhost pour la déverrouiller.';
+      return;
+    }
+    verification = true;
+    erreur.textContent = 'Vérification…';
+    try {
+      const html = await dechiffrerCoffre(input.value.trim());
+      const content = document.getElementById('pourelle-content');
+      content.innerHTML = html;
+      debloque = true;
+      erreur.textContent = '';
+      document.getElementById('lock-screen').style.display = 'none';
+      content.style.display = 'flex';
+    } catch(e) {
+      input.classList.add('error');
+      erreur.textContent = 'Mot de passe incorrect.';
+      setTimeout(()=>input.classList.remove('error'), 500);
+    }
+    input.value = '';
+    verification = false;
+  }
+
+  // Si on quitte l'onglet et revient, redemander le mot de passe
+  document.querySelectorAll('.main-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(!debloque) {
+        document.getElementById('lock-screen').style.display = 'block';
+        const content = document.getElementById('pourelle-content');
+        if(content) content.style.display = 'none';
+      }
+    });
+  });
+</script>
+</body>
+</html>
+
+

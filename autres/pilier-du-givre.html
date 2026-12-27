@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilier du Givre — 霜の呼吸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Shippori+Mincho:wght@400;600;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#060a13;
+    --deep:#0b1322;
+    --panel:rgba(18,30,50,.55);
+    --line:rgba(150,205,240,.18);
+    --glacier:#8fd3f4;
+    --ice:#e4f5ff;
+    --silver:#b4c3d4;
+    --muted:#7d8ea3;
+    --blood:#b3263a;
+    --serif:'Shippori Mincho','Cormorant Garamond',serif;
+    --text:'Inter',system-ui,sans-serif;
+    --display:'Cormorant Garamond',serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(80,150,210,.18), transparent 60%),
+      radial-gradient(900px 600px at -10% 30%, rgba(40,80,140,.22), transparent 60%),
+      var(--night);
+    color:var(--silver);
+    font-family:var(--text);
+    font-weight:300;
+    line-height:1.75;
+    overflow-x:hidden;
+  }
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  main,header.top,footer{position:relative;z-index:1}
+
+  /* NAV */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:20;
+    display:flex;justify-content:center;gap:clamp(.8rem,2.4vw,2rem);
+    padding:.9rem 1rem;
+    background:linear-gradient(to bottom, rgba(6,10,19,.92), rgba(6,10,19,0));
+    backdrop-filter:blur(6px);
+    font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    overflow-x:auto;white-space:nowrap;
+  }
+  nav a{color:var(--muted);text-decoration:none;transition:color .3s}
+  nav a:hover{color:var(--glacier)}
+
+  section{max-width:1120px;margin:0 auto;padding:7rem 1.5rem 2rem}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--glacier);margin-bottom:1rem;display:flex;align-items:center;gap:1rem
+  }
+  .eyebrow::after{content:"";height:1px;flex:1;background:linear-gradient(to right,var(--line),transparent)}
+  h2{
+    font-family:var(--serif);font-weight:800;color:var(--ice);
+    font-size:clamp(2rem,5vw,3.4rem);line-height:1.15;margin-bottom:1.5rem;
+  }
+  p{margin-bottom:1rem}
+  strong{color:var(--ice);font-weight:500}
+
+  /* HERO */
+  .hero{
+    min-height:100vh;display:grid;align-items:center;
+    grid-template-columns:1.1fr .9fr;gap:3rem;
+    max-width:1200px;margin:0 auto;padding:7rem 1.5rem 4rem;
+  }
+  .hero .kanji-bg{
+    position:absolute;right:-2%;top:6%;z-index:-1;
+    font-family:var(--serif);font-weight:800;
+    font-size:clamp(16rem,38vw,34rem);line-height:1;
+    color:transparent;-webkit-text-stroke:1px rgba(143,211,244,.09);
+    user-select:none;
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:.7rem;
+    border:1px solid var(--line);padding:.45rem 1.1rem;border-radius:999px;
+    font-size:.72rem;letter-spacing:.35em;text-transform:uppercase;color:var(--glacier);
+    background:rgba(143,211,244,.05);margin-bottom:1.8rem;
+  }
+  .badge i{width:6px;height:6px;border-radius:50%;background:var(--glacier);box-shadow:0 0 12px var(--glacier)}
+  h1{
+    font-family:var(--serif);font-weight:800;
+    font-size:clamp(3rem,8.5vw,6.6rem);line-height:1;letter-spacing:-.01em;
+    background:linear-gradient(180deg,#ffffff 10%,#9fd8f5 60%,#4f86b8 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:1.2rem;
+    filter:drop-shadow(0 0 28px rgba(143,211,244,.25));
+  }
+  .hero .breath{
+    font-family:var(--display);font-style:italic;font-size:clamp(1.3rem,2.6vw,1.9rem);
+    color:var(--ice);margin-bottom:1.6rem;
+  }
+  .hero .breath span{color:var(--glacier);font-style:normal;font-family:var(--serif)}
+  .hero .lead{max-width:34rem;color:var(--silver);font-size:1.02rem}
+  .cta{
+    display:inline-block;margin-top:1.6rem;padding:.85rem 1.8rem;
+    border:1px solid var(--glacier);color:var(--ice);text-decoration:none;
+    letter-spacing:.22em;text-transform:uppercase;font-size:.75rem;
+    transition:all .35s;background:rgba(143,211,244,.06);
+  }
+  .cta:hover{background:var(--glacier);color:var(--night);box-shadow:0 0 30px rgba(143,211,244,.4)}
+
+  .portrait{position:relative;aspect-ratio:2/3;max-width:410px;width:100%;margin-inline:auto}
+  .portrait::before{
+    content:"";position:absolute;inset:-14px;
+    border:1px solid var(--line);
+    clip-path:polygon(0 6%,6% 0,100% 0,100% 94%,94% 100%,0 100%);
+  }
+  .frame{
+    position:absolute;inset:0;overflow:hidden;cursor:pointer;
+    clip-path:polygon(0 6%,6% 0,100% 0,100% 94%,94% 100%,0 100%);
+    background:
+      linear-gradient(160deg,rgba(143,211,244,.14),rgba(10,20,38,.9) 60%),
+      repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 2px,transparent 2px 14px);
+    display:grid;place-items:center;text-align:center;
+    box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 80px rgba(80,160,220,.15);
+  }
+  .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+  .frame.has-img img{display:block}
+  .frame.has-img .ph{display:none}
+  .frame::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(to top,rgba(6,10,19,.75),transparent 40%);
+  }
+  .ph{padding:2rem;z-index:1;color:var(--muted);font-size:.85rem}
+  .ph b{display:block;font-family:var(--serif);font-size:4.5rem;color:rgba(143,211,244,.35);font-weight:800;line-height:1;margin-bottom:.8rem}
+  .ph small{display:block;margin-top:.8rem;opacity:.7}
+  .portrait .tag{
+    position:absolute;bottom:-1.3rem;left:50%;transform:translateX(-50%);z-index:3;
+    background:var(--night);border:1px solid var(--line);padding:.4rem 1.2rem;
+    font-size:.68rem;letter-spacing:.35em;text-transform:uppercase;color:var(--glacier);white-space:nowrap;
+  }
+
+  /* BREATH */
+  .breath-box{
+    display:grid;grid-template-columns:auto 1fr;gap:2.5rem;align-items:center;
+    background:var(--panel);border:1px solid var(--line);padding:2.5rem;
+    backdrop-filter:blur(8px);
+  }
+  .breath-box .big{
+    font-family:var(--serif);font-weight:800;font-size:clamp(4rem,9vw,7rem);line-height:1;
+    color:var(--glacier);text-shadow:0 0 40px rgba(143,211,244,.45);
+  }
+  .breath-box p:last-child{margin-bottom:0}
+
+  /* MINDSET */
+  .mind{
+    border-left:3px solid var(--blood);padding:1.2rem 0 1.2rem 1.8rem;margin:2rem 0;
+    background:linear-gradient(to right,rgba(179,38,58,.08),transparent);
+  }
+  .mind .fear{
+    font-family:var(--display);font-size:clamp(1.5rem,3.4vw,2.3rem);font-style:italic;
+    color:var(--ice);line-height:1.35;
+  }
+  .mind .fear em{color:#f08a98;font-style:normal;font-weight:600}
+  .traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.2rem;margin-top:2rem}
+  .trait{background:var(--panel);border:1px solid var(--line);padding:1.5rem;transition:transform .4s,border-color .4s}
+  .trait:hover{transform:translateY(-4px);border-color:rgba(179,38,58,.55)}
+  .trait h3{font-family:var(--serif);color:var(--ice);font-size:1.15rem;margin-bottom:.5rem}
+  .trait p{margin:0;font-size:.93rem}
+
+  /* STYLE */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:2rem 0}
+  .step{
+    position:relative;padding:2rem 1.5rem;text-align:center;
+    border:1px solid var(--line);background:var(--panel);
+    clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%,18px 50%);
+  }
+  .step:first-child{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%)}
+  .step:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,18px 50%)}
+  .step span{display:block;font-family:var(--display);font-size:.9rem;color:var(--muted);letter-spacing:.3em}
+  .step b{font-family:var(--serif);font-size:1.7rem;color:var(--ice);font-weight:800}
+  .step:nth-child(3) b{color:var(--glacier)}
+
+  /* FORMS */
+  .forms{display:grid;grid-template-columns:repeat(2,1fr);gap:1.3rem;margin-top:2.5rem}
+  .form{
+    position:relative;overflow:hidden;
+    background:var(--panel);border:1px solid var(--line);padding:2rem 1.8rem 1.8rem;
+    transition:transform .45s cubic-bezier(.2,.8,.2,1),border-color .4s,box-shadow .4s;
+  }
+  .form::before{
+    content:attr(data-n);position:absolute;right:.6rem;top:-1.2rem;
+    font-family:var(--serif);font-weight:800;font-size:7.5rem;line-height:1;
+    color:rgba(143,211,244,.06);transition:color .4s;
+  }
+  .form:hover{transform:translateY(-5px);border-color:rgba(143,211,244,.55);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 40px rgba(143,211,244,.08)}
+  .form:hover::before{color:rgba(143,211,244,.14)}
+  .form .ord{font-size:.68rem;letter-spacing:.35em;text-transform:uppercase;color:var(--glacier)}
+  .form h3{font-family:var(--serif);font-size:1.6rem;color:var(--ice);margin:.2rem 0 .1rem;font-weight:800}
+  .form .jp{font-family:var(--serif);color:var(--muted);font-size:.95rem;margin-bottom:1rem}
+  .form .jp i{font-style:italic;font-family:var(--display);font-size:1.02rem;margin-right:.4rem}
+  .form p{font-size:.94rem;position:relative}
+  .form p:last-child{margin-bottom:0}
+  .form .key{color:var(--ice);font-style:italic;border-top:1px solid var(--line);padding-top:.8rem;margin-top:.9rem}
+  .form ul{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 1rem}
+  .form li{border:1px solid var(--line);padding:.15rem .8rem;font-size:.8rem;color:var(--ice)}
+
+  .form.final{
+    grid-column:1/-1;padding:3rem 2.5rem;
+    background:
+      radial-gradient(800px 300px at 50% 120%,rgba(200,235,255,.18),transparent 70%),
+      linear-gradient(180deg,rgba(20,35,60,.7),rgba(8,14,26,.9));
+    border-color:rgba(200,235,255,.4);
+    text-align:center;
+  }
+  .form.final::before{right:50%;transform:translateX(50%);top:-2rem;font-size:14rem}
+  .form.final h3{font-size:clamp(2.2rem,6vw,3.8rem);letter-spacing:.08em}
+  .form.final .jp{font-size:1.1rem}
+  .form.final p{max-width:40rem;margin-inline:auto}
+  .form.final .cross{
+    font-family:var(--serif);font-size:1.5rem;color:#fff;margin-top:1.5rem;
+    text-shadow:0 0 25px rgba(200,235,255,.8);
+  }
+  .form.final .rare{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:#f08a98;margin-bottom:.4rem}
+
+  /* SWORDS */
+  .swords{display:grid;grid-template-columns:repeat(2,1fr);gap:1.3rem;margin-top:2rem}
+  .sword{background:var(--panel);border:1px solid var(--line);padding:2rem;overflow:hidden}
+  .blade{
+    height:10px;margin:1.3rem 0 1.6rem;position:relative;
+    clip-path:polygon(0 0,100% 40%,100% 60%,0 100%);
+    transition:transform .6s;
+  }
+  .sword.main .blade{width:100%;background:linear-gradient(90deg,#5fb6e8,#bfe6fa 55%,#e9f4fb)}
+  .sword.second .blade{width:82%;background:linear-gradient(90deg,rgba(190,228,248,.75),rgba(230,246,255,.35));}
+  .sword:hover .blade{transform:translateX(10px)}
+  .sword h3{font-family:var(--serif);color:var(--ice);font-size:1.4rem}
+  .sword .sym{color:var(--glacier);font-size:.75rem;letter-spacing:.3em;text-transform:uppercase}
+  .sword p{font-size:.94rem;margin:.5rem 0 0}
+  .note{margin-top:1.5rem;font-style:italic;color:var(--muted);text-align:center}
+
+  /* LOOK */
+  .look{display:grid;grid-template-columns:repeat(2,1fr);gap:1.3rem;margin-top:2rem}
+  .box{background:var(--panel);border:1px solid var(--line);padding:2rem}
+  .box h3{font-family:var(--serif);color:var(--ice);font-size:1.3rem;margin-bottom:1.2rem}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:.85rem 1.4rem;font-size:.94rem}
+  dt{color:var(--glacier);font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;padding-top:.3rem}
+  dd{margin:0}
+  .palette{display:flex;gap:.5rem;margin-top:1.4rem}
+  .palette span{flex:1;height:34px;border:1px solid var(--line)}
+
+  /* RELATIONS */
+  .rel-intro{max-width:44rem}
+  .rels{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.2rem;margin-top:2.2rem}
+  .rel{
+    background:var(--panel);border:1px solid var(--line);padding:1.6rem 1.6rem 1.4rem;
+    display:flex;flex-direction:column;
+    transition:transform .4s,border-color .4s,box-shadow .4s;
+  }
+  .rel:hover{transform:translateY(-4px);border-color:rgba(143,211,244,.5);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+  .rel header{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.2rem}
+  .rel h3{font-family:var(--serif);font-size:1.35rem;color:var(--ice);font-weight:800}
+  .rel .resp{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-bottom:.9rem}
+  .rel .bond{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--glacier);white-space:nowrap}
+  .rel p{font-size:.93rem;margin-bottom:1rem}
+  .rel .duel{
+    margin-top:auto;border-top:1px solid var(--line);padding-top:.9rem;
+    display:flex;align-items:center;gap:.8rem;font-size:.85rem;
+  }
+  .rel .duel small{letter-spacing:.25em;text-transform:uppercase;font-size:.62rem;color:var(--muted)}
+  .verdict{
+    padding:.2rem .8rem;border:1px solid;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;
+  }
+  .verdict.win{color:var(--glacier);border-color:rgba(143,211,244,.6);background:rgba(143,211,244,.08)}
+  .verdict.lose{color:#f08a98;border-color:rgba(179,38,58,.6);background:rgba(179,38,58,.1)}
+  .verdict.even{color:var(--silver);border-color:rgba(180,195,212,.45);background:rgba(180,195,212,.06)}
+  .duel .why{color:var(--muted);font-style:italic;font-size:.82rem;line-height:1.4}
+
+  .final-verdict{
+    margin-top:2.5rem;padding:2.2rem;background:var(--panel);border:1px solid var(--line);
+    border-left:3px solid var(--glacier);
+  }
+  .final-verdict h3{font-family:var(--serif);color:var(--ice);font-size:1.5rem;margin-bottom:1rem}
+  .final-verdict .cols{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;margin-top:1.2rem}
+  .final-verdict h4{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--glacier);margin-bottom:.5rem;font-weight:500}
+  .final-verdict ul{list-style:none}
+  .final-verdict li{padding:.3rem 0 .3rem 1.1rem;position:relative;font-size:.93rem}
+  .final-verdict li::before{content:"❄";position:absolute;left:0;font-size:.7rem;top:.55rem;color:var(--glacier)}
+  .final-verdict .friendly{margin:1.4rem 0 0;font-style:italic;color:var(--ice);border-top:1px solid var(--line);padding-top:1rem}
+  @media (max-width:860px){ .final-verdict .cols{grid-template-columns:1fr} }
+
+  /* PRESENCE */
+  .presence{text-align:center;padding-bottom:6rem}
+  .presence blockquote{
+    font-family:var(--display);font-style:italic;font-weight:500;
+    font-size:clamp(1.6rem,4.2vw,3rem);line-height:1.3;color:var(--ice);
+    max-width:46rem;margin:2.2rem auto 0;
+  }
+  .presence blockquote b{color:var(--glacier);font-weight:600}
+  .presence .sm{max-width:38rem;margin:2rem auto 0}
+
+  footer{
+    text-align:center;padding:2.5rem 1rem 3rem;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;
+  }
+  footer span{font-family:var(--serif);color:var(--glacier);letter-spacing:.1em;font-size:1rem;margin-right:.6rem}
+
+  /* REVEAL */
+  .rv{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+  .rv.in{opacity:1;transform:none}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;padding-top:6rem;text-align:center}
+    .hero .lead{margin-inline:auto}
+    .portrait{order:-1;max-width:300px;margin-bottom:1.5rem}
+    .breath-box,.forms,.swords,.look{grid-template-columns:1fr}
+    .breath-box{text-align:center}
+    .steps{grid-template-columns:1fr}
+    .step,.step:first-child,.step:last-child{clip-path:none}
+    section{padding-top:5rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .rv{opacity:1;transform:none;transition:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<nav>
+  <a href="#haut">Accueil</a>
+  <a href="#respiration">Respiration</a>
+  <a href="#mentalite">Mentalité</a>
+  <a href="#combat">Combat</a>
+  <a href="#formes">Les 10 formes</a>
+  <a href="#sabres">Sabres</a>
+  <a href="#apparence">Apparence</a>
+  <a href="#relations">Relations</a>
+  <a href="#presence">Présence</a>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <div class="hero" id="haut" style="position:relative">
+    <div class="kanji-bg" aria-hidden="true">霜</div>
+    <div class="rv">
+      <div class="badge"><i></i> Hashira · 柱</div>
+      <h1>Pilier<br>du Givre</h1>
+      <p class="breath">Souffle du Givre — <span>霜の呼吸</span> (Koori no kokyū)</p>
+      <p class="lead">Silencieux au fond de la pièce, il observe tout le monde et ne parle que lorsqu'il a quelque chose à dire. Mais quand un combat commence, plus il devient silencieux, plus l'adversaire devrait avoir peur.</p>
+      <a class="cta" href="#formes">Découvrir les dix formes</a>
+    </div>
+    <div class="rv">
+      <div class="portrait">
+        <div class="frame" id="frame" title="Clique pour choisir une image">
+          <!-- Place ton image à côté de ce fichier sous le nom : pilier-du-givre.png (ou .jpg, modifie le nom ci-dessous) -->
+          <img id="portraitImg" src="../images/autres/pilier.png" alt="Le Pilier du Givre">
+          <div class="ph"><b>霜</b>Ton image apparaîtra ici<small>Clique pour en choisir une<br>ou nomme-la « pilier-du-givre.png »</small></div>
+        </div>
+        <div class="tag">Pilier du Givre</div>
+      </div>
+      <input type="file" id="picker" accept="image/*" hidden>
+    </div>
+  </div>
+
+  <!-- RESPIRATION -->
+  <section id="respiration">
+    <div class="eyebrow rv">La Respiration</div>
+    <div class="breath-box rv">
+      <div class="big">霜</div>
+      <div>
+        <h2 style="margin-bottom:1rem">Souffle du Givre</h2>
+        <p>Un souffle personnelle fondée sur la <strong>précision</strong>, la <strong>vitesse</strong> et le <strong>contrôle</strong>. Son utilisateur alterne entre des mouvements extrêmement calmes et des accélérations soudaines.</p>
+        <p>Contrairement à un souffle basé uniquement sur la puissance, le Souffle du Givre cherche à <strong>figer le rythme du combat</strong> : observer, anticiper, enfermer l'adversaire dans un enchaînement, puis frapper avant qu'il ne puisse réagir.</p>
+        <p>Le style utilise <strong>deux sabres Nichirin</strong>. Le sabre principal sert aux frappes décisives et aux mouvements précis. Le second permet de parer, détourner les attaques ou enchaîner immédiatement avec une seconde frappe.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENTALITE -->
+  <section id="mentalite">
+    <div class="eyebrow rv">Mentalité</div>
+    <h2 class="rv">Celui qui protège</h2>
+    <p class="rv">Tu es avant tout quelqu'un qui protège. Ta colère est permanente, mais elle n'est pas toujours visible : elle peut rester silencieuse pendant très longtemps avant d'exploser.</p>
+    <div class="traits">
+      <div class="trait rv"><h3>Une confiance rare</h3><p>Tu l'accordes difficilement. Une trahison peut suffire à faire disparaître définitivement quelqu'un de ta vie.</p></div>
+      <div class="trait rv"><h3>Solitaire, pas isolé</h3><p>Tu préfères combattre seul, mais tu peux travailler avec un petit nombre d'alliés auxquels tu fais réellement confiance.</p></div>
+      <div class="trait rv"><h3>Stratège</h3><p>Tu observes énormément ton adversaire avant d'agir.</p></div>
+    </div>
+    <div class="mind rv">
+      <p style="margin-bottom:.6rem">Ta plus grande peur n'est pas de mourir.</p>
+      <p class="fear">C'est de <em>perdre quelqu'un que tu voulais protéger.</em></p>
+      <p style="margin:.8rem 0 0">C'est cette peur qui a transformé ta douleur en force.</p>
+    </div>
+  </section>
+
+  <!-- COMBAT -->
+  <section id="combat">
+    <div class="eyebrow rv">Style de combat</div>
+    <h2 class="rv">Trois principes</h2>
+    <div class="steps rv">
+      <div class="step"><span>I</span><b>Observer</b></div>
+      <div class="step"><span>II</span><b>Enfermer</b></div>
+      <div class="step"><span>III</span><b>Frapper</b></div>
+    </div>
+    <p class="rv">Au début du combat, tu es relativement calme et défensif. Tu analyses les mouvements de l'adversaire. Puis, lorsque tu as compris son rythme, ton style change brutalement : tu deviens beaucoup plus rapide.</p>
+    <p class="rv">Tes deux sabres permettent des attaques croisées, des changements de direction soudains et des enchaînements difficiles à anticiper. Tu peux passer d'une défense presque immobile à une attaque extrêmement agressive en une fraction de seconde.</p>
+  </section>
+
+  <!-- FORMES -->
+  <section id="formes">
+    <div class="eyebrow rv">Shimo no Kokyū · 霜の呼吸</div>
+    <h2 class="rv">Les dix formes</h2>
+
+    <div class="forms">
+      <article class="form rv" data-n="1">
+        <div class="ord">Première Forme</div>
+        <h3>Gel Silencieux</h3>
+        <div class="jp"><i>Shimo no Seijaku</i> 霜の静寂</div>
+        <p>Ta technique d'ouverture. Tu avances sans bruit, avec le corps extrêmement bas, puis dégaines tes deux sabres presque simultanément.</p>
+        <p>Le premier sabre détourne ou bloque l'attaque ennemie tandis que le second effectue une coupe rapide et précise.</p>
+        <p class="key">L'adversaire ne réalise souvent qu'il a été touché qu'après ton passage.</p>
+      </article>
+
+      <article class="form rv" data-n="2">
+        <div class="ord">Deuxième Forme</div>
+        <h3>Éclat de Givre</h3>
+        <div class="jp"><i>Shimo no Kirameki</i> 霜の煌めき</div>
+        <p>Une technique extrêmement rapide. Tu croises tes deux sabres devant toi avant de les libérer dans deux directions opposées, créant une attaque en X.</p>
+        <p>Tu peux ensuite immédiatement inverser tes lames pour effectuer une seconde attaque.</p>
+        <p class="key">Cette forme est principalement utilisée pour prendre l'initiative.</p>
+      </article>
+
+      <article class="form rv" data-n="3">
+        <div class="ord">Troisième Forme</div>
+        <h3>Danse des Cristaux</h3>
+        <div class="jp"><i>Shimo no Kesshō</i> 霜の結晶</div>
+        <p>Une succession de déplacements rapides et imprévisibles. Tu alternes constamment entre ton sabre droit et ton sabre gauche, changeant d'angle à chaque frappe.</p>
+        <p>L'adversaire a l'impression d'être entouré de lames scintillantes.</p>
+        <p class="key">Plus le combat dure, plus cette technique devient dangereuse car ton rythme devient difficile à prévoir.</p>
+      </article>
+
+      <article class="form rv" data-n="4">
+        <div class="ord">Quatrième Forme</div>
+        <h3>Cristal Fissuré</h3>
+        <div class="jp"><i>Shimo no Kiretsu</i> 霜の亀裂</div>
+        <p>L'une de tes techniques les plus précises. Tu frappes plusieurs points différents du corps, mais chaque coup possède un objectif précis.</p>
+        <ul><li>Bras</li><li>Jambes</li><li>Flanc</li><li>Cou</li></ul>
+        <p>Aucune attaque n'est gaspillée.</p>
+        <p class="key">Une fois que tu as identifié une faiblesse, tu l'exploites jusqu'à créer une ouverture définitive.</p>
+      </article>
+
+      <article class="form rv" data-n="5">
+        <div class="ord">Cinquième Forme</div>
+        <h3>Brouillard Gelé</h3>
+        <div class="jp"><i>Shimo no Kiri</i> 霜の霧</div>
+        <p>Tu ralentis soudainement tes mouvements. Tes déplacements deviennent étrangement calmes et irréguliers, donnant l'impression que tu disparais dans une brume froide. Puis, sans prévenir, tu accélères brutalement.</p>
+        <p class="key">Cette forme sert principalement à casser le rythme mental de l'adversaire.</p>
+      </article>
+
+      <article class="form rv" data-n="6">
+        <div class="ord">Sixième Forme</div>
+        <h3>Miroir de Givre</h3>
+        <div class="jp"><i>Shimo no Kagami</i> 霜の鏡</div>
+        <p>Ta principale technique défensive. Tu utilises tes deux sabres pour intercepter une attaque et la dévier plutôt que de simplement la bloquer. Comme dans un miroir, l'attaque ennemie est renvoyée dans une direction différente.</p>
+        <p>Une fois l'adversaire déséquilibré, ton deuxième sabre frappe immédiatement.</p>
+        <p class="key">Tu ne gaspilles pas ta force lorsque celle de ton adversaire peut être utilisée contre lui.</p>
+      </article>
+
+      <article class="form rv" data-n="7">
+        <div class="ord">Septième Forme</div>
+        <h3>Tempête Blanche</h3>
+        <div class="jp"><i>Shiroki Arashi</i> 白き嵐</div>
+        <p>Ta première véritable technique offensive de grande ampleur. Tu fonces directement sur l'ennemi et déclenches une succession extrêmement rapide de frappes croisées.</p>
+        <p>Les deux sabres ne frappent jamais exactement au même endroit : tu alternes constamment hauteur, direction et distance.</p>
+        <p class="key">À la fin, tu passes derrière l'adversaire et effectues une dernière coupe simultanée avec les deux sabres.</p>
+      </article>
+
+      <article class="form rv" data-n="8">
+        <div class="ord">Huitième Forme</div>
+        <h3>Froid Tranchant</h3>
+        <div class="jp"><i>Hi no Yaiba</i> 氷の刃</div>
+        <p>Une technique conçue pour les ennemis extrêmement rapides. Tu ne cherches pas à les poursuivre : tu attends. Tu observes leur trajectoire et frappes exactement au moment où ils entrent dans ta portée.</p>
+        <p>Le premier sabre arrête leur mouvement. Le second termine l'attaque.</p>
+        <p class="key">Probablement la forme qui représente le mieux ton côté stratège.</p>
+      </article>
+
+      <article class="form rv" data-n="9">
+        <div class="ord">Neuvième Forme</div>
+        <h3>Hiver Déchaîné</h3>
+        <div class="jp"><i>Kuru-u Fuyu</i> 狂う冬</div>
+        <p>Ta technique offensive la plus brutale avant ta forme ultime. Tu abandonnes presque totalement la défense. Tes deux sabres deviennent extrêmement rapides et tes déplacements beaucoup plus agressifs.</p>
+        <p>Tu avances constamment vers l'adversaire sans lui laisser le temps de reprendre son souffle. Chaque attaque enchaîne directement sur la suivante.</p>
+        <p class="key">Plus ta colère augmente, plus cette forme devient dangereuse. Mais elle demande énormément d'énergie.</p>
+      </article>
+
+      <article class="form final rv" data-n="10">
+        <div class="rare">Forme ultime</div>
+        <div class="ord">Dixième Forme</div>
+        <h3>Nuit Blanche</h3>
+        <div class="jp"><i>Byakuya</i> 白夜</div>
+        <p>Elle n'est utilisée que lorsque quelqu'un que tu protèges est en danger, ou lorsque tu n'as plus aucune possibilité de reculer.</p>
+        <p>Et contrairement à la Neuvième Forme… tu ne deviens pas plus violent. Tu deviens <strong>calme.</strong></p>
+        <p>Ton Souffle devient presque inaudible. Ton visage perd toute expression. Tes deux sabres sont utilisés simultanément, mais sans aucun mouvement inutile. Chaque attaque est calculée. Chaque déplacement est destiné à créer la prochaine ouverture. Le silence devient presque total.</p>
+        <p class="cross">Puis vient la dernière attaque : une frappe croisée des deux sabres.</p>
+        <p style="margin-top:1.4rem">Après quoi tu restes immobile quelques secondes. Le givre recouvre légèrement le sol autour de toi. C'est pour cette raison que les autres Pourfendeurs ont donné à cette technique le nom de <strong>Nuit Blanche</strong>.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SABRES -->
+  <section id="sabres">
+    <div class="eyebrow rv">Les deux Nichirin</div>
+    <h2 class="rv">Contrôle et instinct</h2>
+    <p class="rv">Tes deux sabres ne sont pas parfaitement identiques.</p>
+    <div class="swords">
+      <div class="sword main rv">
+        <div class="sym">Sabre principal</div>
+        <div class="blade"></div>
+        <h3>Précision</h3>
+        <p>Lame longue, bleu glacier avec des reflets argentés. Il représente ton <strong>contrôle et ta précision</strong>.</p>
+      </div>
+      <div class="sword second rv">
+        <div class="sym">Sabre secondaire</div>
+        <div class="blade"></div>
+        <h3>Vitesse</h3>
+        <p>Légèrement plus court et plus léger, avec une lame bleu pâle presque translucide. Il représente ton <strong>instinct et ta vitesse</strong>.</p>
+      </div>
+    </div>
+    <p class="note rv">Tu peux les utiliser ensemble, mais également rengainer le second lorsque tu veux privilégier la précision du premier.</p>
+  </section>
+
+  <!-- APPARENCE -->
+  <section id="apparence">
+    <div class="eyebrow rv">Apparence & tenue</div>
+    <h2 class="rv">Un regard qui voit au-delà</h2>
+    <div class="look">
+      <div class="box rv">
+        <h3>🧊 Apparence</h3>
+        <dl>
+          <dt>Silhouette</dt><dd>Grand et élancé, musculature sèche développée par l'entraînement plutôt qu'une carrure massive.</dd>
+          <dt>Cheveux</dt><dd>Noirs, légèrement désordonnés et mi-longs, avec quelques mèches bleu nuit.</dd>
+          <dt>Yeux</dt><dd>Bleu glacier, très clairs, au regard calme mais extrêmement attentif.</dd>
+          <dt>Cicatrice</dt><dd>Elle traverse l'œil gauche en descendant légèrement vers la joue. Elle symbolise ta capacité à voir au-delà des apparences : remarquer ce que les autres ignorent, comprendre les intentions d'une personne et analyser une situation avant d'agir.</dd>
+          <dt>Expression</dt><dd>Plutôt froide, mais pas agressive. Auprès de quelqu'un en qui tu as réellement confiance, ton visage devient beaucoup plus doux.</dd>
+        </dl>
+      </div>
+      <div class="box rv">
+        <h3>🥋 Tenue</h3>
+        <dl>
+          <dt>Uniforme</dt><dd>L'uniforme noir traditionnel des Pourfendeurs.</dd>
+          <dt>Haori</dt><dd>Blanc cassé tirant vers le bleu glacier, décoré de motifs ressemblant à des fissures de glace. Il devient progressivement bleu plus sombre vers le bas.</dd>
+          <dt>Manches</dt><dd>Longues et légèrement larges, pour donner de l'amplitude à tes mouvements avec les deux sabres.</dd>
+          <dt>Fourreaux</dt><dd>Deux fourreaux à la taille, légèrement décalés afin de dégainer sans que les sabres se gênent.</dd>
+        </dl>
+        <div class="palette" aria-hidden="true">
+          <span style="background:#0a0d14"></span>
+          <span style="background:#e9eef0"></span>
+          <span style="background:#b9e2f5"></span>
+          <span style="background:#5fb6e8"></span>
+          <span style="background:#1d3556"></span>
+          <span style="background:#0f1c33"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELATIONS -->
+  <section id="relations">
+    <div class="eyebrow rv">Relations & duels amicaux</div>
+    <h2 class="rv">Parmi les Piliers</h2>
+    <p class="rel-intro rv">Respecté mais pas très proche du groupe. Pendant les réunions, il reste au fond de la salle et n'intervient que lorsque c'est utile. Les autres le trouvent froid : en réalité, il observe tout le monde et retient beaucoup de choses.</p>
+
+    <div class="rels">
+      <article class="rel rv">
+        <header><h3>Giyu Tomioka</h3><span class="bond">Le plus proche</span></header>
+        <div class="resp">Pilier de l'Eau</div>
+        <p>Deux silencieux qui se comprennent sans parler. Respect mutuel, presque aucun mot échangé, et pourtant une vraie complicité.</p>
+        <div class="duel"><small>Duel</small><span class="verdict even">Égalité serrée</span></div>
+      </article>
+
+      <article class="rel rv">
+        <header><h3>Shinobu Kocho</h3><span class="bond">Complicité</span></header>
+        <div class="resp">Pilier de l'Insecte</div>
+        <p>Une entente intellectuelle. Elle le taquine, il ne répond pas, et ça l'amuse beaucoup.</p>
+        <div class="duel"><small>Duel</small><span class="verdict win">Avantage Givre</span><span class="why">Sans son poison, il a la main.</span></div>
+      </article>
+
+      <article class="rel rv">
+        <header><h3>Kyojuro Rengoku</h3><span class="bond">Opposés</span></header>
+        <div class="resp">Pilier de la Flamme</div>
+        <p>Feu contre glace. Rengoku essaie sans cesse de devenir son ami, ce qu'il trouve épuisant tout en l'appréciant en secret.</p>
+        <div class="duel"><small>Duel</small><span class="verdict even">Équilibré</span><span class="why">Plus de puissance brute d'un côté, plus de lecture de l'autre.</span></div>
+      </article>
+
+      <article class="rel rv">
+        <header><h3>Tengen Uzui</h3><span class="bond">Rivalité de style</span></header>
+        <div class="resp">Pilier du Son</div>
+        <p>Deux lames chacun, et tous deux lisent le rythme du combat. Une vraie rivalité technique.</p>
+        <div class="duel"><small>Duel</small><span class="verdict lose">Avantage Tengen</span><span class="why">Plus d'expérience et de force, mais le Brouillard Gelé peut casser son tempo.</span></div>
+      </article>
+
+      <article class="rel rv">
+        <header><h3>Mitsuri Kanroji</h3><span class="bond">Gêné</span></header>
+        <div class="resp">Pilier de l'Amour</div>
+        <p>Très chaleureuse avec lui, alors qu'il est mal à l'aise. Il ne sait jamais comment réagir.</p>
+        <div class="duel"><small>Duel</small><span class="verdict lose">Léger avantage Mitsuri</span><span class="why">Son fouet change d'angle sans arrêt : difficile de se caler sur son rythme.</span></div>
+      </article>
+
+      <article class="rel rv">
+        <header><h3>Muichiro Tokito</h3><span class="bond">Miroir</span></header>
+        <div class="resp">Pilier de la Brume</div>
+        <p>Deux calmes qui se ressemblent : brume et givre. Ils n'ont pas besoin de parler pour se comprendre.</p>
+        <div class="duel"><small>Duel</small><span class="verdict even">Serré</span><span class="why">Muichiro est plus rapide par talent ; le Givre gagne s'il parvient à l'enfermer dans son rythme.</span></div>
+      </article>
+
+      <article class="rel rv">
+        <header><h3>Obanai Iguro</h3><span class="bond">Méfiance</span></header>
+        <div class="resp">Pilier du Serpent</div>
+        <p>Deux méfiants : début de relation froid. Ils finissent par se respecter, chacun voyant que l'autre n'est pas là pour plaire.</p>
+        <div class="duel"><small>Duel</small><span class="verdict even">Serré</span></div>
+      </article>
+
+      <article class="rel rv">
+        <header><h3>Sanemi Shinazugawa</h3><span class="bond">Conflit</span></header>
+        <div class="resp">Pilier du Vent</div>
+        <p>Le plus gros conflit. Sa colère explose, celle du Givre reste silencieuse. Sanemi le provoque, il reste calme, et ça énerve Sanemi encore plus.</p>
+        <div class="duel"><small>Duel</small><span class="verdict win">Avantage Givre</span><span class="why">Le Miroir de Givre est fait pour retourner une attaque agressive.</span></div>
+      </article>
+
+      <article class="rel rv">
+        <header><h3>Gyomei Himejima</h3><span class="bond">Respect profond</span></header>
+        <div class="resp">Pilier de la Pierre</div>
+        <p>Une figure presque paternelle. Gyomei le comprend sans qu'il ait besoin de s'expliquer.</p>
+        <div class="duel"><small>Duel</small><span class="verdict lose">Avantage Gyomei</span><span class="why">Puissance et endurance hors norme.</span></div>
+      </article>
+    </div>
+
+    <div class="final-verdict rv">
+      <h3>Verdict</h3>
+      <p>Haut du classement, mais pas en tête. Sa force, c'est de s'adapter et de piéger l'adversaire.</p>
+      <div class="cols">
+        <div>
+          <h4>Points forts</h4>
+          <ul>
+            <li>Lecture du rythme adverse</li>
+            <li>Contre-attaques (Miroir de Givre)</li>
+            <li>Casser le mental (Brouillard Gelé)</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Points faibles</h4>
+          <ul>
+            <li>Adversaires trop puissants pour être enfermés</li>
+            <li>Neuvième Forme très coûteuse en énergie</li>
+            <li>Combats longs contre des colosses</li>
+          </ul>
+        </div>
+      </div>
+      <p class="friendly">Dans un duel amical, il n'utiliserait jamais la Nuit Blanche : elle n'apparaît que lorsqu'il doit protéger quelqu'un.</p>
+    </div>
+  </section>
+
+  <!-- PRESENCE -->
+  <section id="presence" class="presence">
+    <div class="eyebrow rv">Présence</div>
+    <p class="sm rv">Tu n'es pas le Pilier qui fait le plus de bruit. Tu es celui qui reste silencieux au fond de la pièce, observe tout le monde et parle seulement lorsqu'il a quelque chose à dire.</p>
+    <p class="sm rv">Tu peux être gentil. Mais tu restes difficile à approcher. Et lorsqu'un combat commence, ceux qui te connaissent savent une chose :</p>
+    <blockquote class="rv">Plus tu deviens <b>silencieux</b>, plus l'adversaire devrait avoir <b>peur.</b></blockquote>
+  </section>
+</main>
+
+<footer><span>霜</span> Pilier du Givre · Hashira original</footer>
+
+<script>
+  // Reveal on scroll
+  const io = new IntersectionObserver((es)=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}
+  }),{threshold:.12});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+  // Portrait : détecte l'image, sinon permet d'en choisir une
+  const frame = document.getElementById('frame');
+  const img = document.getElementById('portraitImg');
+  const picker = document.getElementById('picker');
+  function check(){ if(img.complete && img.naturalWidth>0) frame.classList.add('has-img'); }
+  img.addEventListener('load', check);
+  img.addEventListener('error', ()=>frame.classList.remove('has-img'));
+  check();
+  frame.addEventListener('click', ()=>picker.click());
+  picker.addEventListener('change', ()=>{
+    const f = picker.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=>{ img.src = r.result; };
+    r.readAsDataURL(f);
+  });
+
+  // Neige
+  const c = document.getElementById('snow'), ctx = c.getContext('2d');
+  let W, H, flakes = [];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resize(){
+    W = c.width = innerWidth; H = c.height = innerHeight;
+    const n = Math.min(140, Math.floor(W*H/14000));
+    flakes = Array.from({length:n},()=>({
+      x:Math.random()*W, y:Math.random()*H,
+      r:Math.random()*1.8+.4, v:Math.random()*.6+.2, d:Math.random()*Math.PI*2, a:Math.random()*.5+.25
+    }));
+  }
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    for(const f of flakes){
+      f.d += .008; f.y += f.v; f.x += Math.sin(f.d)*.4;
+      if(f.y > H+5){ f.y = -5; f.x = Math.random()*W }
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(215,238,255,${f.a})`; ctx.fill();
+    }
+    if(!reduce) requestAnimationFrame(tick);
+  }
+  addEventListener('resize', resize); resize(); tick();
+</script>
+</body>
+</html>

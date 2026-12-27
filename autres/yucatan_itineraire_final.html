@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="fr">
+ 
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yucatán · Itinéraire privé · Mathis Flan</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --sand: #f5ede0;
+      --terracotta: #c4622d;
+      --gold: #d4a853;
+      --jungle: #2d5a3d;
+      --night: #1a1410;
+      --cream: #faf5ec;
+      --muted: #8a7968;
+      --border: rgba(196, 98, 45, 0.15);
+    }
+ 
+ 
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+ 
+ 
+    body {
+      background: var(--cream);
+      color: var(--night);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+ 
+ 
+    /* ── HERO ── */
+    .hero {
+      background: var(--night);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 2rem;
+    }
+ 
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 15% 85%, rgba(196, 98, 45, .28) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 40% at 85% 15%, rgba(45, 90, 61, .32) 0%, transparent 60%),
+        radial-gradient(ellipse 45% 45% at 50% 50%, rgba(212, 168, 83, .1) 0%, transparent 70%);
+    }
+ 
+    .hero-grain {
+      position: absolute;
+      inset: 0;
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px;
+    }
+ 
+    .hero-content {
+      position: relative;
+      text-align: center;
+      max-width: 680px;
+    }
+ 
+    .hero-eyebrow {
+      font-size: .7rem;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.8rem;
+      display: block;
+      font-weight: 500;
+    }
+ 
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4rem, 10vw, 7.5rem);
+      font-weight: 400;
+      color: var(--sand);
+      line-height: .9;
+      letter-spacing: -.02em;
+    }
+ 
+    .hero h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+ 
+    .hero-rule {
+      width: 48px;
+      height: 1px;
+      background: var(--terracotta);
+      margin: 2rem auto;
+    }
+ 
+    .hero-meta {
+      display: flex;
+      gap: 2.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+ 
+    .meta-item .val {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      color: var(--sand);
+      display: block;
+      line-height: 1;
+    }
+ 
+    .meta-item .lbl {
+      font-size: .65rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: .3rem;
+      display: block;
+    }
+ 
+    .hero-sub {
+      font-size: .82rem;
+      color: rgba(245, 237, 224, .5);
+      margin-top: 2rem;
+      letter-spacing: .06em;
+    }
+ 
+    .scroll-cue {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .6rem;
+      color: rgba(245, 237, 224, .3);
+      font-size: .62rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      animation: bob 2.2s ease-in-out infinite;
+    }
+ 
+    .scroll-cue::after {
+      content: '';
+      width: 1px;
+      height: 36px;
+      background: rgba(245, 237, 224, .25);
+    }
+ 
+    @keyframes bob {
+ 
+      0%,
+      100% {
+        transform: translateX(-50%) translateY(0)
+      }
+ 
+      50% {
+        transform: translateX(-50%) translateY(7px)
+      }
+    }
+ 
+ 
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--night);
+      border-bottom: 1px solid rgba(212, 168, 83, .18);
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 0 1rem;
+    }
+ 
+    nav::-webkit-scrollbar {
+      display: none;
+    }
+ 
+    .nav-btn {
+      background: none;
+      border: none;
+      color: rgba(245, 237, 224, .45);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .7rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: .9rem 1.1rem;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color .2s, border-color .2s;
+      flex-shrink: 0;
+    }
+ 
+    .nav-btn:hover,
+    .nav-btn.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+ 
+ 
+    /* ── MAIN ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 6rem;
+    }
+ 
+ 
+    .section-head {
+      margin: 0 0 2rem;
+    }
+ 
+    .section-head h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 400;
+      color: var(--night);
+    }
+ 
+    .section-head p {
+      color: var(--muted);
+      font-size: .82rem;
+      margin-top: .2rem;
+    }
+ 
+ 
+    /* ── DAY CARDS ── */
+    .day {
+      border: 1px solid var(--border);
+      background: #fff;
+      margin-bottom: 1.2rem;
+      overflow: hidden;
+      transition: box-shadow .25s;
+    }
+ 
+    .day:hover {
+      box-shadow: 0 6px 32px rgba(26, 20, 16, .07);
+    }
+ 
+ 
+    .day-header {
+      display: flex;
+      align-items: stretch;
+      cursor: pointer;
+      user-select: none;
+    }
+ 
+    .day-num {
+      background: var(--terracotta);
+      color: #fff;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      font-style: italic;
+      width: 76px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+ 
+    .day-num.c-green {
+      background: var(--jungle);
+    }
+ 
+    .day-num.c-blue {
+      background: #3a7ca5;
+    }
+ 
+    .day-num.c-nature {
+      background: #5a7a3a;
+    }
+ 
+    .day-num.c-gold {
+      background: var(--gold);
+      color: var(--night);
+    }
+ 
+ 
+    .day-info {
+      flex: 1;
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+ 
+    .day-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      color: var(--night);
+    }
+ 
+    .day-tags {
+      display: flex;
+      gap: .4rem;
+      flex-wrap: wrap;
+      margin-top: .3rem;
+    }
+ 
+    .tag {
+      font-size: .62rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .2rem .55rem;
+      background: var(--sand);
+      color: var(--muted);
+      font-weight: 500;
+    }
+ 
+    .toggle {
+      font-size: 1rem;
+      color: var(--muted);
+      transition: transform .3s;
+      flex-shrink: 0;
+    }
+ 
+    .day.open .toggle {
+      transform: rotate(180deg);
+    }
+ 
+ 
+    .day-body {
+      display: none;
+      border-top: 1px solid var(--sand);
+    }
+ 
+    .day.open .day-body {
+      display: block;
+    }
+ 
+ 
+    /* illustration */
+    .illus {
+      width: 100%;
+      height: 130px;
+      display: block;
+      background: var(--sand);
+    }
+ 
+ 
+    .body-inner {
+      padding: 1.2rem 1.5rem 1.5rem;
+    }
+ 
+ 
+    .dist {
+      font-size: .72rem;
+      color: var(--terracotta);
+      font-weight: 500;
+      letter-spacing: .05em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+    }
+ 
+    .dist::before {
+      content: '◉';
+      font-size: .55rem;
+    }
+ 
+ 
+    .activity {
+      display: flex;
+      gap: .9rem;
+      margin-bottom: .9rem;
+      padding-bottom: .9rem;
+      border-bottom: 1px dashed var(--border);
+    }
+ 
+    .activity:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+ 
+    .act-time {
+      font-size: .68rem;
+      color: var(--gold);
+      font-weight: 500;
+      letter-spacing: .04em;
+      white-space: nowrap;
+      padding-top: .15rem;
+      width: 48px;
+      flex-shrink: 0;
+    }
+ 
+    .act-name {
+      font-weight: 500;
+      font-size: .88rem;
+      margin-bottom: .2rem;
+    }
+ 
+    .act-desc {
+      font-size: .8rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+ 
+ 
+    .tip {
+      background: rgba(212, 168, 83, .1);
+      border-left: 3px solid var(--gold);
+      padding: .7rem .9rem;
+      margin-top: 1rem;
+      font-size: .8rem;
+      color: #6b5a2e;
+      line-height: 1.55;
+    }
+ 
+    .tip strong {
+      color: var(--terracotta);
+    }
+ 
+ 
+    .maps-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      margin-top: 1rem;
+      font-size: .7rem;
+      color: var(--terracotta);
+      text-decoration: none;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      font-weight: 500;
+      border: 1px solid rgba(196, 98, 45, .3);
+      padding: .38rem .85rem;
+      transition: all .2s;
+    }
+ 
+    .maps-btn:hover {
+      background: var(--terracotta);
+      color: #fff;
+      border-color: var(--terracotta);
+    }
+ 
+    /* ── ACT LINKS (inline per activity) ── */
+    .act-links {
+      display: flex;
+      gap: .45rem;
+      flex-wrap: wrap;
+      margin-top: .55rem;
+    }
+ 
+    .act-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      font-size: .63rem;
+      font-weight: 500;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: .25rem .6rem;
+      border-radius: 2px;
+      transition: all .18s;
+    }
+ 
+    .act-link--maps {
+      color: var(--terracotta);
+      border: 1px solid rgba(196, 98, 45, .28);
+      background: rgba(196, 98, 45, .04);
+    }
+ 
+    .act-link--maps:hover {
+      background: var(--terracotta);
+      color: #fff;
+      border-color: var(--terracotta);
+    }
+ 
+    .act-link--photos {
+      color: var(--jungle);
+      border: 1px solid rgba(45, 90, 61, .28);
+      background: rgba(45, 90, 61, .04);
+    }
+ 
+    .act-link--photos:hover {
+      background: var(--jungle);
+      color: #fff;
+      border-color: var(--jungle);
+    }
+ 
+    .act-link svg {
+      flex-shrink: 0;
+    }
+ 
+ 
+    /* ── TIPS GRID ── */
+    .tips-section {
+      margin-top: 3.5rem;
+    }
+ 
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: .9rem;
+      margin-top: 1.5rem;
+    }
+ 
+    .tip-card {
+      background: var(--night);
+      padding: 1.4rem;
+    }
+ 
+    .tip-icon {
+      font-size: 1.3rem;
+      margin-bottom: .7rem;
+      display: block;
+    }
+ 
+    .tip-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      color: var(--sand);
+      margin-bottom: .4rem;
+      font-weight: 400;
+    }
+ 
+    .tip-card p {
+      font-size: .76rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+ 
+ 
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      font-size: .72rem;
+      color: var(--muted);
+      border-top: 1px solid var(--sand);
+    }
+ 
+    footer strong {
+      color: var(--terracotta);
+    }
+  </style>
+</head>
+ 
+<body>
+ 
+ 
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grain"></div>
+    <div class="hero-content">
+      <span class="hero-eyebrow">Itinéraire privé · Mathis Flan</span>
+      <h1>Yuca<em>tán</em></h1>
+      <div class="hero-rule"></div>
+      <div class="hero-meta">
+        <div class="meta-item"><span class="val">10–12</span><span class="lbl">Jours</span></div>
+        <div class="meta-item"><span class="val">Mérida</span><span class="lbl">Base de séjour</span></div>
+        <div class="meta-item"><span class="val">9</span><span class="lbl">Étapes</span></div>
+      </div>
+      <p class="hero-sub">Ruines mayas · Cenotes · Flamants roses · Plages · Jours libres</p>
+    </div>
+    <div class="scroll-cue">Défiler</div>
+  </section>
+ 
+ 
+  <!-- NAV -->
+  <nav id="nav">
+    <button class="nav-btn active" onclick="filter('all',this)">Tout</button>
+    <button class="nav-btn" onclick="filter('merida',this)">Mérida</button>
+    <button class="nav-btn" onclick="filter('ruines',this)">Ruines mayas</button>
+    <button class="nav-btn" onclick="filter('cenotes',this)">Cenotes</button>
+    <button class="nav-btn" onclick="filter('plage',this)">Plages</button>
+    <button class="nav-btn" onclick="filter('nature',this)">Nature</button>
+    <button class="nav-btn" onclick="filter('libre',this)">Jours libres</button>
+  </nav>
+ 
+ 
+  <!-- MAIN -->
+  <main>
+ 
+ 
+    <div class="section-head">
+      <h2>L'itinéraire</h2>
+      <p>Cliquer sur un jour pour dérouler le détail</p>
+    </div>
+ 
+ 
+    <!-- ══ J1–J2 MÉRIDA ══ -->
+    <div class="day open" data-cat="merida">
+      <div class="day-header" onclick="toggle(this)">
+        <div class="day-num c-green">J1–2</div>
+        <div class="day-info">
+          <div>
+            <div class="day-title">Mérida — installation & découverte</div>
+            <div class="day-tags"><span class="tag">🏛 Centro histórico</span><span class="tag">Tout à pied</span></div>
+          </div>
+          <span class="toggle">▾</span>
+        </div>
+      </div>
+      <div class="day-body">
+        <svg class="illus" viewBox="0 0 900 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="130" fill="#f5ede0" />
+          <defs>
+            <linearGradient id="s1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f4a460" stop-opacity=".28" />
+              <stop offset="100%" stop-color="#f5ede0" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="900" height="80" fill="url(#s1)" />
+          <circle cx="790" cy="32" r="20" fill="#d4a853" opacity=".65" />
+          <!-- Cathedral -->
+          <rect x="385" y="28" width="130" height="75" fill="#c4622d" opacity=".45" />
+          <rect x="398" y="16" width="28" height="38" fill="#c4622d" opacity=".55" />
+          <rect x="494" y="16" width="28" height="38" fill="#c4622d" opacity=".55" />
+          <polygon points="398,16 412,4 426,16" fill="#c4622d" opacity=".65" />
+          <polygon points="494,16 508,4 522,16" fill="#c4622d" opacity=".65" />
+          <rect x="435" y="55" width="32" height="48" fill="#a04a20" opacity=".45" />
+          <rect x="402" y="42" width="16" height="22" rx="8" fill="#f5ede0" opacity=".55" />
+          <rect x="482" y="42" width="16" height="22" rx="8" fill="#f5ede0" opacity=".55" />
+          <!-- Trees -->
+          <ellipse cx="330" cy="88" rx="32" ry="46" fill="#2d5a3d" opacity=".55" />
+          <ellipse cx="330" cy="78" rx="25" ry="36" fill="#3a7050" opacity=".65" />
+          <ellipse cx="572" cy="88" rx="32" ry="46" fill="#2d5a3d" opacity=".55" />
+          <ellipse cx="572" cy="78" rx="25" ry="36" fill="#3a7050" opacity=".65" />
+          <ellipse cx="245" cy="98" rx="22" ry="34" fill="#2d5a3d" opacity=".45" />
+          <ellipse cx="655" cy="92" rx="26" ry="38" fill="#2d5a3d" opacity=".45" />
+          <rect x="0" y="108" width="900" height="22" fill="#c4a882" opacity=".25" />
+          <text x="450" y="126" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#8a7968"
+            opacity=".8" letter-spacing="2.5">MÉRIDA · PLAZA GRANDE</text>
+        </svg>
+        <div class="body-inner">
+          <div class="dist">Base Mérida — tout à pied</div>
+          <div class="activity">
+            <div class="act-time">J1 aprèm</div>
+            <div>
+              <div class="act-name">Installation & retrouvailles</div>
+              <div class="act-desc">(Si la proposition est toujours d'actualité) On pose toutes les valises pour être
+                100% libre. Moment clé pour les retrouvailles, la rencontre avec ses parents et lancer le séjour autour
+                d'un verre.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">J1 soir</div>
+            <div>
+              <div class="act-name">Plaza Grande & Cathédrale San Ildefonso</div>
+              <div class="act-desc">Première soirée douce. La plus ancienne cathédrale du continent, entrée gratuite.
+                Bancs en S, musiciens, terrasses.</div>
+              <div class="act-links">
+                <a class="act-link act-link--maps" href="https://www.google.com/maps/search/Plaza+Grande+Merida+Catedral+San+Ildefonso" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>Maps</a>
+                <a class="act-link act-link--photos" href="https://www.google.com/search?q=Plaza+Grande+Merida+Catedral+San+Ildefonso&tbm=isch" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Photos</a>
+              </div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">J2 matin</div>
+            <div>
+              <div class="act-name">Museo Casa Montejo</div>
+              <div class="act-desc">Demeure coloniale du XVIe siècle, entrée gratuite. Architecture et décor d'époque
+                très bien conservés.</div>
+              <div class="act-links">
+                <a class="act-link act-link--maps" href="https://www.google.com/maps/search/Museo+Casa+Montejo+Merida+Yucatan" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>Maps</a>
+                <a class="act-link act-link--photos" href="https://www.google.com/search?q=Museo+Casa+Montejo+Merida&tbm=isch" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Photos</a>
+              </div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">J2 aprèm</div>
+            <div>
+              <div class="act-name">Quartiers Santa Ana & Santiago</div>
+              <div class="act-desc">Cafés indépendants, restos locaux, rues colorées. Le Mérida bohème et sans
+                touristes.</div>
+              <div class="act-links">
+                <a class="act-link act-link--maps" href="https://www.google.com/maps/search/Barrio+Santa+Ana+Santiago+Merida+Yucatan" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>Maps</a>
+                <a class="act-link act-link--photos" href="https://www.google.com/search?q=quartier+Santa+Ana+Santiago+Merida+Yucatan&tbm=isch" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Photos</a>
+              </div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">J2 soir</div>
+            <div>
+              <div class="act-name">Paseo de Montejo</div>
+              <div class="act-desc">Grand boulevard colonial, haciendas converties en galeries et hôtels. Belle
+                promenade du soir.</div>
+              <div class="act-links">
+                <a class="act-link act-link--maps" href="https://www.google.com/maps/search/Paseo+de+Montejo+Merida+Yucatan" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>Maps</a>
+                <a class="act-link act-link--photos" href="https://www.google.com/search?q=Paseo+de+Montejo+Merida+Yucatan&tbm=isch" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Photos</a>
+              </div>
+            </div>
+          </div>
+          <div class="tip">🍽️ <strong>À goûter dès J1 :</strong> cochinita pibil, sopa de lima, panuchos. La cuisine
+            yucatèque est unique au Mexique.</div>
+          <a class="maps-btn" href="https://www.google.com/maps/search/Mérida+Yucatán" target="_blank">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            Mérida sur Maps
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+ 
+    <!-- ══ J3 PROGRESO ══ -->
+    <div class="day" data-cat="plage">
+      <div class="day-header" onclick="toggle(this)">
+        <div class="day-num c-blue">J3</div>
+        <div class="day-info">
+          <div>
+            <div class="day-title">Journée légère : plage à Progreso</div>
+            <div class="day-tags"><span class="tag">🏖 Golfe du Mexique</span><span class="tag">30 min</span><span
+                class="tag">Détente</span></div>
+          </div>
+          <span class="toggle">▾</span>
+        </div>
+      </div>
+      <div class="day-body">
+        <svg class="illus" viewBox="0 0 900 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="130" fill="#e0f0f8" />
+          <defs>
+            <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#80c8f0" stop-opacity=".65" />
+              <stop offset="100%" stop-color="#c0e8f8" stop-opacity=".15" />
+            </linearGradient>
+            <linearGradient id="sea4" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#40a8d0" stop-opacity=".75" />
+              <stop offset="100%" stop-color="#2090b8" stop-opacity=".65" />
+            </linearGradient>
+          </defs>
+          <rect width="900" height="130" fill="url(#sky4)" />
+          <rect x="0" y="52" width="900" height="52" fill="url(#sea4)" />
+          <path d="M0 62 Q120 57 240 62 Q360 67 480 62 Q600 57 720 62 Q810 65 900 62" stroke="white" stroke-width="1.5"
+            fill="none" opacity=".28" />
+          <rect x="0" y="98" width="900" height="32" fill="#e8d090" />
+          <path d="M0 98 Q200 94 400 98 Q600 102 900 98 L900 110 Q600 106 400 110 Q200 114 0 110Z" fill="#d8c880"
+            opacity=".45" />
+          <circle cx="760" cy="24" r="20" fill="#f8d060" opacity=".75" />
+          <ellipse cx="210" cy="20" rx="52" ry="13" fill="white" opacity=".45" />
+          <ellipse cx="240" cy="14" rx="38" ry="11" fill="white" opacity=".4" />
+          <ellipse cx="510" cy="28" rx="42" ry="11" fill="white" opacity=".38" />
+          <!-- Parasols -->
+          <line x1="300" y1="104" x2="300" y2="114" stroke="#8a6030" stroke-width="2" />
+          <ellipse cx="300" cy="103" rx="20" ry="6" fill="#e05030" opacity=".78" />
+          <line x1="380" y1="102" x2="380" y2="112" stroke="#8a6030" stroke-width="2" />
+          <ellipse cx="380" cy="101" rx="20" ry="6" fill="#3080c0" opacity=".78" />
+          <line x1="550" y1="104" x2="550" y2="114" stroke="#8a6030" stroke-width="2" />
+          <ellipse cx="550" cy="103" rx="20" ry="6" fill="#d4a020" opacity=".78" />
+          <!-- Pier -->
+          <rect x="432" y="52" width="8" height="52" fill="#8a6840" opacity=".55" />
+          <text x="450" y="126" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#3a7898"
+            opacity=".8" letter-spacing="2.5">PROGRESO · GOLFE DU MEXIQUE</text>
+        </svg>
+        <div class="body-inner">
+          <div class="dist">~35 km de Mérida · 30 min de route</div>
+          <div class="activity">
+            <div class="act-time">10h</div>
+            <div>
+              <div class="act-name">Plage de Progreso</div>
+              <div class="act-desc">La plage locale des Méridiens. Eaux turquoise calmes et peu profondes. Idéal pour
+                une journée sans stress, sans réveil matinal.</div>
+              <div class="act-links">
+                <a class="act-link act-link--maps" href="https://www.google.com/maps/search/Playa+Progreso+Yucatan" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>Maps</a>
+                <a class="act-link act-link--photos" href="https://www.google.com/search?q=plage+Progreso+Yucatan&tbm=isch" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Photos</a>
+              </div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">13h</div>
+            <div>
+              <div class="act-name">Déjeuner fruits de mer</div>
+              <div class="act-desc">Ceviche, calamar, poisson grillé sur le front de mer. Parfait pour discuter et se
+                connecter.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">16h</div>
+            <div>
+              <div class="act-name">Malecón & retour</div>
+              <div class="act-desc">Promenade sur le boulevard du bord de mer, glaces locales, retour tranquille à
+                Mérida.</div>
+              <div class="act-links">
+                <a class="act-link act-link--maps" href="https://www.google.com/maps/search/Malecon+Progreso+Yucatan" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>Maps</a>
+                <a class="act-link act-link--photos" href="https://www.google.com/search?q=Malecon+Progreso+Yucatan&tbm=isch" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Photos</a>
+              </div>
+            </div>
+          </div>
+          <a class="maps-btn" href="https://www.google.com/maps/search/Progreso+Yucatán" target="_blank">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            Progreso sur Maps
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+ 
+    <!-- ══ J4 HACIENDA MUCUYCHÉ ══ -->
+    <div class="day" data-cat="cenotes">
+      <div class="day-header" onclick="toggle(this)">
+        <div class="day-num c-nature">J4</div>
+        <div class="day-info">
+          <div>
+            <div class="day-title">Expérience à deux : Hacienda Mucuyché</div>
+            <div class="day-tags"><span class="tag">💧 2 cenotes</span><span class="tag">45 min</span><span
+                class="tag">Photogénique</span></div>
+          </div>
+          <span class="toggle">▾</span>
+        </div>
+      </div>
+      <div class="day-body">
+        <svg class="illus" viewBox="0 0 900 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="130" fill="#d8eee8" />
+          <defs>
+            <radialGradient id="wc" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#40b8d0" stop-opacity=".88" />
+              <stop offset="60%" stop-color="#2090a8" stop-opacity=".78" />
+              <stop offset="100%" stop-color="#1a6878" stop-opacity=".68" />
+            </radialGradient>
+            <radialGradient id="lc" cx="50%" cy="20%" r="40%">
+              <stop offset="0%" stop-color="#a0e8f8" stop-opacity=".65" />
+              <stop offset="100%" stop-color="#40b8d0" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="450" cy="78" rx="215" ry="68" fill="#8a7060" opacity=".65" />
+          <ellipse cx="450" cy="86" rx="175" ry="52" fill="url(#wc)" />
+          <ellipse cx="450" cy="58" rx="78" ry="28" fill="url(#lc)" />
+          <ellipse cx="450" cy="14" rx="86" ry="20" fill="#c8e8c0" opacity=".78" />
+          <ellipse cx="450" cy="12" rx="72" ry="14" fill="#b0d8a8" opacity=".88" />
+          <line x1="432" y1="0" x2="427" y2="42" stroke="#5a8040" stroke-width="1.5" opacity=".55" />
+          <line x1="450" y1="0" x2="452" y2="46" stroke="#5a8040" stroke-width="1.5" opacity=".48" />
+          <line x1="468" y1="0" x2="471" y2="40" stroke="#5a8040" stroke-width="1.5" opacity=".55" />
+          <ellipse cx="438" cy="70" rx="38" ry="9" fill="white" opacity=".13" />
+          <ellipse cx="275" cy="92" rx="58" ry="28" fill="#7a6050" opacity=".55" />
+          <ellipse cx="625" cy="88" rx="62" ry="30" fill="#7a6050" opacity=".55" />
+          <text x="450" y="126" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#2d5a3d"
+            opacity=".8" letter-spacing="2.5">HACIENDA MUCUYCHÉ · CENOTES</text>
+        </svg>
+        <div class="body-inner">
+          <div class="dist">~45 km de Mérida · ~45 min de route</div>
+          <div class="activity">
+            <div class="act-time">9h</div>
+            <div>
+              <div class="act-name">Hacienda Mucuyché</div>
+              <div class="act-desc">Un lieu calme, beau et immersif. Parfait pour une expérience mémorable à deux, loin
+                de la foule.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">Après-midi</div>
+            <div>
+              <div class="act-name">Retour Mérida</div>
+              <div class="act-desc">Demi-journée libre à Mérida, marché Lucas de Gálvez ou terrasse tranquille.</div>
+            </div>
+          </div>
+          <div class="tip">📅 <strong>Réservation conseillée</strong> — l'hacienda est privée et les visites se font par
+            créneaux. Prévoir à l'avance.</div>
+          <a class="maps-btn" href="https://www.google.com/maps/search/Hacienda+Mucuyché" target="_blank">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            Hacienda Mucuyché sur Maps
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+ 
+    <!-- ══ J5 CHICHEN + VALLADOLID ══ -->
+    <div class="day" data-cat="ruines cenotes">
+      <div class="day-header" onclick="toggle(this)">
+        <div class="day-num">J5</div>
+        <div class="day-info">
+          <div>
+            <div class="day-title">Chichén Itzá · Cenote Ik-Kil · Valladolid</div>
+            <div class="day-tags"><span class="tag">🗿 7e merveille</span><span class="tag">💧 Cenote</span><span
+                class="tag">2h de route</span></div>
+          </div>
+          <span class="toggle">▾</span>
+        </div>
+      </div>
+      <div class="day-body">
+        <svg class="illus" viewBox="0 0 900 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="130" fill="#e8dcc8" />
+          <defs>
+            <linearGradient id="s3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#87ceeb" stop-opacity=".38" />
+              <stop offset="100%" stop-color="#e8dcc8" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="900" height="95" fill="url(#s3)" />
+          <circle cx="110" cy="26" r="17" fill="#d4a853" opacity=".6" />
+          <!-- Pyramid -->
+          <polygon points="450,8 568,108 332,108" fill="#c8a870" opacity=".88" />
+          <polygon points="450,8 548,94 352,94" fill="#d4b882" opacity=".65" />
+          <line x1="422" y1="42" x2="478" y2="42" stroke="#a08850" stroke-width="1.5" opacity=".45" />
+          <line x1="403" y1="58" x2="497" y2="58" stroke="#a08850" stroke-width="1.5" opacity=".45" />
+          <line x1="384" y1="74" x2="516" y2="74" stroke="#a08850" stroke-width="1.5" opacity=".45" />
+          <rect x="432" y="8" width="36" height="22" fill="#b89860" opacity=".9" />
+          <rect x="428" y="6" width="44" height="6" fill="#a08850" opacity=".8" />
+          <polygon points="450,8 486,108 450,108" fill="#a08850" opacity=".18" />
+          <rect x="0" y="108" width="900" height="22" fill="#b8a870" opacity=".35" />
+          <ellipse cx="160" cy="92" rx="85" ry="50" fill="#2d5a3d" opacity=".45" />
+          <ellipse cx="740" cy="88" rx="90" ry="52" fill="#2d5a3d" opacity=".42" />
+          <text x="450" y="126" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#8a7968"
+            opacity=".8" letter-spacing="2.5">CHICHÉN ITZÁ · EL CASTILLO</text>
+        </svg>
+        <div class="body-inner">
+          <div class="dist">~120 km de Mérida · ~2h de route</div>
+          <div class="activity">
+            <div class="act-time">6h30</div>
+            <div>
+              <div class="act-name">Départ Mérida — impératif</div>
+              <div class="act-desc">Être à l'ouverture du site (8h) pour éviter la chaleur et les cars. La différence
+                est énorme.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">8h–11h</div>
+            <div>
+              <div class="act-name">Chichén Itzá</div>
+              <div class="act-desc">El Castillo, terrain de jeu de balle, Puits Sacré, Temple des Guerriers. Prévoir un
+                guide local (~250 pesos/pers) — ça change tout.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">11h30</div>
+            <div>
+              <div class="act-name">Cenote Ik-Kil</div>
+              <div class="act-desc">À 3 km du site. Cenote spectaculaire avec stalactites et végétation tombante. L'un
+                des plus beaux du Yucatán.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">14h–18h</div>
+            <div>
+              <div class="act-name">Valladolid</div>
+              <div class="act-desc">30 min après Chichén. Centro colonial coloré, cenote Zací en plein cœur de ville,
+                marché et dîner sur place avant retour à Mérida.</div>
+            </div>
+          </div>
+          <div class="tip">🎟️ <strong>Entrée Chichén :</strong> ~697 pesos — réserver en ligne. Crème solaire, chapeau,
+            eau indispensables dès 9h.</div>
+          <a class="maps-btn"
+            href="https://www.google.com/maps/dir/Mérida+Yucatán/Chichén+Itzá/Cenote+Ik+Kil/Valladolid+Yucatán"
+            target="_blank">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            Itinéraire Mérida → Chichén → Ik-Kil → Valladolid
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+ 
+    <!-- ══ J6 UXMAL ══ -->
+    <div class="day" data-cat="ruines">
+      <div class="day-header" onclick="toggle(this)">
+        <div class="day-num">J6</div>
+        <div class="day-info">
+          <div>
+            <div class="day-title">Uxmal & la Route Puuc</div>
+            <div class="day-tags"><span class="tag">🏯 Architecture Puuc</span><span class="tag">1h15</span><span
+                class="tag">Peu de monde</span></div>
+          </div>
+          <span class="toggle">▾</span>
+        </div>
+      </div>
+      <div class="day-body">
+        <svg class="illus" viewBox="0 0 900 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="130" fill="#ede0c8" />
+          <defs>
+            <linearGradient id="s5" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b0d4f0" stop-opacity=".32" />
+              <stop offset="100%" stop-color="#ede0c8" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="900" height="95" fill="url(#s5)" />
+          <!-- Pyramid of Magician oval -->
+          <ellipse cx="450" cy="110" rx="125" ry="13" fill="#b8a060" opacity=".35" />
+          <rect x="362" y="58" width="176" height="52" fill="#c8a060" opacity=".78" />
+          <rect x="376" y="38" width="148" height="24" fill="#d4aa6a" opacity=".78" />
+          <rect x="396" y="20" width="108" height="22" fill="#c09050" opacity=".88" />
+          <rect x="416" y="8" width="68" height="16" fill="#b08040" opacity=".9" />
+          <rect x="368" y="53" width="164" height="6" fill="#a07838" opacity=".38" />
+          <rect x="380" y="33" width="140" height="5" fill="#a07838" opacity=".32" />
+          <!-- Puuc motifs -->
+          <rect x="372" y="60" width="7" height="7" fill="#8a6530" opacity=".45" />
+          <rect x="386" y="60" width="7" height="7" fill="#8a6530" opacity=".45" />
+          <rect x="400" y="60" width="7" height="7" fill="#8a6530" opacity=".45" />
+          <rect x="506" y="60" width="7" height="7" fill="#8a6530" opacity=".45" />
+          <rect x="520" y="60" width="7" height="7" fill="#8a6530" opacity=".45" />
+          <rect x="0" y="108" width="900" height="22" fill="#b09860" opacity=".3" />
+          <ellipse cx="125" cy="92" rx="95" ry="48" fill="#2d5a3d" opacity=".52" />
+          <ellipse cx="775" cy="88" rx="95" ry="52" fill="#2d5a3d" opacity=".48" />
+          <text x="450" y="126" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#8a7968"
+            opacity=".8" letter-spacing="2.5">UXMAL · PYRAMIDE DU MAGICIEN</text>
+        </svg>
+        <div class="body-inner">
+          <div class="dist">~80 km de Mérida · ~1h15 de route</div>
+          <div class="activity">
+            <div class="act-time">7h</div>
+            <div>
+              <div class="act-name">Départ & visite d'Uxmal</div>
+              <div class="act-desc">Pyramide du Magicien, Quadrilatère des Nonnes, Palais du Gouverneur. Architecture
+                Puuc extraordinaire, beaucoup moins fréquenté que Chichén.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">Après-midi</div>
+            <div>
+              <div class="act-name">Route Puuc (optionnel)</div>
+              <div class="act-desc">Kabah, Sayil, Labná — trois sites secondaires quasi-déserts, superbes. Idéal avec
+                une voiture de location.</div>
+            </div>
+          </div>
+          <div class="tip">🌙 <strong>Son et lumière :</strong> Uxmal propose un spectacle nocturne si tu veux rester
+            jusqu'au soir.</div>
+          <a class="maps-btn" href="https://www.google.com/maps/search/Uxmal+Yucatán" target="_blank">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            Uxmal sur Maps
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+ 
+    <!-- ══ J7 CÉLESTÚN ══ -->
+    <div class="day" data-cat="nature">
+      <div class="day-header" onclick="toggle(this)">
+        <div class="day-num c-nature">J7</div>
+        <div class="day-info">
+          <div>
+            <div class="day-title">Célestún — flamants roses</div>
+            <div class="day-tags"><span class="tag">🦩 Réserve UNESCO</span><span class="tag">1h30</span><span
+                class="tag">Bateau</span></div>
+          </div>
+          <span class="toggle">▾</span>
+        </div>
+      </div>
+      <div class="day-body">
+        <svg class="illus" viewBox="0 0 900 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="130" fill="#e8f0e0" />
+          <defs>
+            <linearGradient id="s7" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c8e8f8" stop-opacity=".75" />
+              <stop offset="100%" stop-color="#e8f0e0" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="w7" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#90c8d8" stop-opacity=".55" />
+              <stop offset="100%" stop-color="#70b0c0" stop-opacity=".48" />
+            </linearGradient>
+          </defs>
+          <rect width="900" height="130" fill="url(#s7)" />
+          <rect x="0" y="85" width="900" height="45" fill="url(#w7)" />
+          <!-- Mangroves -->
+          <rect x="0" y="58" width="16" height="72" fill="#4a7830" opacity=".65" />
+          <ellipse cx="8" cy="55" rx="26" ry="20" fill="#3a6828" opacity=".75" />
+          <rect x="840" y="52" width="16" height="78" fill="#4a7830" opacity=".65" />
+          <ellipse cx="848" cy="50" rx="30" ry="22" fill="#3a6828" opacity=".75" />
+          <rect x="48" y="68" width="11" height="62" fill="#4a7830" opacity=".55" />
+          <ellipse cx="53" cy="66" rx="20" ry="17" fill="#3a6828" opacity=".65" />
+          <rect x="820" y="62" width="13" height="68" fill="#4a7830" opacity=".55" />
+          <ellipse cx="826" cy="60" rx="23" ry="18" fill="#3a6828" opacity=".65" />
+          <!-- Flamingos -->
+          <line x1="350" y1="85" x2="355" y2="103" stroke="#e07890" stroke-width="2.5" />
+          <line x1="355" y1="103" x2="349" y2="110" stroke="#e07890" stroke-width="2.5" />
+          <ellipse cx="351" cy="79" rx="9" ry="12" fill="#f090a8" opacity=".9" />
+          <ellipse cx="347" cy="70" rx="5.5" ry="5.5" fill="#f090a8" opacity=".9" />
+          <line x1="347" y1="70" x2="339" y2="67" stroke="#d06070" stroke-width="2" />
+          <line x1="400" y1="83" x2="406" y2="103" stroke="#e07890" stroke-width="2.5" />
+          <line x1="406" y1="103" x2="399" y2="110" stroke="#e07890" stroke-width="2.5" />
+          <ellipse cx="401" cy="77" rx="9" ry="13" fill="#f090a8" opacity=".9" />
+          <ellipse cx="396" cy="67" rx="5.5" ry="5.5" fill="#f090a8" opacity=".9" />
+          <line x1="396" y1="67" x2="387" y2="64" stroke="#d06070" stroke-width="2" />
+          <line x1="445" y1="87" x2="450" y2="104" stroke="#e07890" stroke-width="2" />
+          <ellipse cx="445" cy="82" rx="8" ry="11" fill="#f8a8c0" opacity=".78" />
+          <ellipse cx="441" cy="73" rx="5" ry="5" fill="#f8a8c0" opacity=".78" />
+          <line x1="490" y1="84" x2="496" y2="104" stroke="#e07890" stroke-width="2.5" />
+          <line x1="496" y1="104" x2="489" y2="111" stroke="#e07890" stroke-width="2.5" />
+          <ellipse cx="491" cy="78" rx="10" ry="13" fill="#f090a8" opacity=".9" />
+          <ellipse cx="486" cy="68" rx="5.5" ry="5.5" fill="#f090a8" opacity=".9" />
+          <line x1="486" y1="68" x2="477" y2="65" stroke="#d06070" stroke-width="2" />
+          <line x1="533" y1="89" x2="537" y2="104" stroke="#e07890" stroke-width="1.5" />
+          <ellipse cx="533" cy="85" rx="7" ry="9" fill="#f8b0c8" opacity=".68" />
+          <circle cx="800" cy="28" r="19" fill="#f8d070" opacity=".68" />
+          <path d="M200 33 Q205 28 210 33" stroke="#6a8898" stroke-width="1.5" fill="none" />
+          <path d="M220 26 Q225 21 230 26" stroke="#6a8898" stroke-width="1.5" fill="none" />
+          <text x="450" y="126" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#2d5a3d"
+            opacity=".8" letter-spacing="2.5">CÉLESTÚN · RÉSERVE DE BIOSPHÈRE</text>
+        </svg>
+        <div class="body-inner">
+          <div class="dist">~90 km de Mérida · ~1h30 de route</div>
+          <div class="activity">
+            <div class="act-time">7h</div>
+            <div>
+              <div class="act-name">Départ matinal</div>
+              <div class="act-desc">Les flamants sont plus actifs le matin. Arriver au Parador Turístico à 8h à
+                l'ouverture pour rejoindre un bateau partagé (~500–600 pesos/pers).</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">8h–10h30</div>
+            <div>
+              <div class="act-name">Tour en bateau (1h30)</div>
+              <div class="act-desc">Flamants roses par centaines, tunnel de mangroves, crocodiles, spatules rosées.
+                Demander un guide anglophone ou francophone.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">12h</div>
+            <div>
+              <div class="act-name">Déjeuner à Célestún</div>
+              <div class="act-desc">Poisson frais sur la plage du village. Restos locaux excellents et très abordables
+                avant le retour.</div>
+            </div>
+          </div>
+          <div class="tip">🚗 <strong>Transport :</strong> Bus depuis la gare CAME (~60 pesos) ou voiture — la voiture
+            offre plus de flexibilité pour l'horaire de départ.</div>
+          <a class="maps-btn" href="https://www.google.com/maps/search/Célestún+Yucatán" target="_blank">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            Célestún sur Maps
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+ 
+    <!-- ══ J8 SISAL ══ -->
+    <div class="day" data-cat="plage">
+      <div class="day-header" onclick="toggle(this)">
+        <div class="day-num c-blue">J8</div>
+        <div class="day-info">
+          <div>
+            <div class="day-title">Plage de Sisal — sauvage & authentique</div>
+            <div class="day-tags"><span class="tag">🏖 Village de pêcheurs</span><span class="tag">45 min</span><span
+                class="tag">Déserte</span></div>
+          </div>
+          <span class="toggle">▾</span>
+        </div>
+      </div>
+      <div class="day-body">
+        <svg class="illus" viewBox="0 0 900 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="130" fill="#e4eff8" />
+          <defs>
+            <linearGradient id="sky8" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#78c0ee" stop-opacity=".6" />
+              <stop offset="100%" stop-color="#c4e8f8" stop-opacity=".12" />
+            </linearGradient>
+            <linearGradient id="sea8" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38a4ce" stop-opacity=".72" />
+              <stop offset="100%" stop-color="#1e8cb6" stop-opacity=".62" />
+            </linearGradient>
+          </defs>
+          <rect width="900" height="130" fill="url(#sky8)" />
+          <rect x="0" y="55" width="900" height="48" fill="url(#sea8)" />
+          <path d="M0 64 Q150 58 300 64 Q450 70 600 64 Q750 58 900 64" stroke="white" stroke-width="1.2" fill="none"
+            opacity=".22" />
+          <rect x="0" y="97" width="900" height="33" fill="#deca82" />
+          <!-- Fishing boats -->
+          <ellipse cx="180" cy="76" rx="32" ry="9" fill="white" opacity=".65" />
+          <rect x="192" y="62" width="3" height="18" fill="#aaa" opacity=".65" />
+          <ellipse cx="680" cy="74" rx="26" ry="7" fill="#e07030" opacity=".55" />
+          <rect x="690" y="62" width="3" height="16" fill="#888" opacity=".6" />
+          <!-- Palms -->
+          <rect x="80" y="68" width="5" height="38" fill="#8a6030" opacity=".7" transform="rotate(-8,82,106)" />
+          <ellipse cx="75" cy="65" rx="22" ry="14" fill="#3a8030" opacity=".65" transform="rotate(-15,75,65)" />
+          <ellipse cx="90" cy="60" rx="20" ry="12" fill="#4a9038" opacity=".6" transform="rotate(10,90,60)" />
+          <rect x="800" y="65" width="5" height="36" fill="#8a6030" opacity=".7" transform="rotate(6,802,101)" />
+          <ellipse cx="808" cy="62" rx="22" ry="13" fill="#3a8030" opacity=".62" transform="rotate(12,808,62)" />
+          <!-- Sand texture lines -->
+          <line x1="200" y1="108" x2="380" y2="108" stroke="#c8b060" stroke-width="1" opacity=".35" />
+          <line x1="500" y1="112" x2="700" y2="112" stroke="#c8b060" stroke-width="1" opacity=".3" />
+          <circle cx="760" cy="22" r="18" fill="#f8d060" opacity=".72" />
+          <text x="450" y="126" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#3a7898"
+            opacity=".8" letter-spacing="2.5">SISAL · VILLAGE DE PÊCHEURS</text>
+        </svg>
+        <div class="body-inner">
+          <div class="dist">~60 km de Mérida · ~45 min de route</div>
+          <div class="activity">
+            <div class="act-time">10h</div>
+            <div>
+              <div class="act-name">Plage de Sisal</div>
+              <div class="act-desc">Plage sauvage quasi-déserte, très peu de touristes. Ambiance contemplative, bateaux
+                de pêcheurs, dunes et mangroves en arrière-plan. Idéale pour décompresser vraiment.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">13h</div>
+            <div>
+              <div class="act-name">Poisson frais au village</div>
+              <div class="act-desc">Quelques restos de pêcheurs dans le village — poisson du jour, ceviche. Simple et
+                bon.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">Après-midi</div>
+            <div>
+              <div class="act-name">Flânerie & retour</div>
+              <div class="act-desc">Le fort San Felipe mérite un coup d'œil avant de reprendre la route vers Mérida.
+              </div>
+            </div>
+          </div>
+          <a class="maps-btn" href="https://www.google.com/maps/search/Sisal+Yucatán" target="_blank">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            Sisal sur Maps
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+ 
+    <!-- ══ J9 CUZAMÁ ══ -->
+    <div class="day" data-cat="cenotes">
+      <div class="day-header" onclick="toggle(this)">
+        <div class="day-num c-nature">J9</div>
+        <div class="day-info">
+          <div>
+            <div class="day-title">Cuzamá — cenotes en wagonnet</div>
+            <div class="day-tags"><span class="tag">💧 3 cenotes</span><span class="tag">1h de route</span><span
+                class="tag">Unique</span></div>
+          </div>
+          <span class="toggle">▾</span>
+        </div>
+      </div>
+      <div class="day-body">
+        <svg class="illus" viewBox="0 0 900 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="130" fill="#d8eee8" />
+          <defs>
+            <radialGradient id="wc2" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#38b0c8" stop-opacity=".85" />
+              <stop offset="70%" stop-color="#1888a0" stop-opacity=".75" />
+              <stop offset="100%" stop-color="#106070" stop-opacity=".65" />
+            </radialGradient>
+          </defs>
+          <!-- Jungle top -->
+          <rect x="0" y="0" width="900" height="18" fill="#3a7050" opacity=".38" />
+          <ellipse cx="100" cy="12" rx="60" ry="18" fill="#2d5a3d" opacity=".45" />
+          <ellipse cx="800" cy="10" rx="65" ry="16" fill="#2d5a3d" opacity=".42" />
+          <!-- Cenote hole -->
+          <ellipse cx="450" cy="75" rx="200" ry="62" fill="#8a7060" opacity=".62" />
+          <ellipse cx="450" cy="82" rx="162" ry="48" fill="url(#wc2)" />
+          <!-- Light beam -->
+          <ellipse cx="450" cy="55" rx="65" ry="22" fill="#90e0f0" opacity=".35" />
+          <!-- Opening -->
+          <ellipse cx="450" cy="16" rx="75" ry="18" fill="#b0d8a8" opacity=".85" />
+          <!-- Vines -->
+          <line x1="435" y1="0" x2="430" y2="38" stroke="#5a8040" stroke-width="1.5" opacity=".5" />
+          <line x1="452" y1="0" x2="454" y2="44" stroke="#5a8040" stroke-width="1.5" opacity=".45" />
+          <line x1="468" y1="0" x2="471" y2="36" stroke="#5a8040" stroke-width="1.5" opacity=".5" />
+          <!-- Rail tracks -->
+          <line x1="0" y1="118" x2="900" y2="118" stroke="#8a6840" stroke-width="2" opacity=".45" />
+          <line x1="0" y1="124" x2="900" y2="124" stroke="#8a6840" stroke-width="2" opacity=".45" />
+          <rect x="80" y="116" width="6" height="10" fill="#6a5030" opacity=".45" />
+          <rect x="180" y="116" width="6" height="10" fill="#6a5030" opacity=".45" />
+          <rect x="280" y="116" width="6" height="10" fill="#6a5030" opacity=".45" />
+          <rect x="620" y="116" width="6" height="10" fill="#6a5030" opacity=".45" />
+          <rect x="720" y="116" width="6" height="10" fill="#6a5030" opacity=".45" />
+          <rect x="820" y="116" width="6" height="10" fill="#6a5030" opacity=".45" />
+          <!-- Water shimmer -->
+          <ellipse cx="430" cy="68" rx="34" ry="8" fill="white" opacity=".12" />
+          <text x="450" y="130" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#2d5a3d"
+            opacity=".75" letter-spacing="2.5">CUZAMÁ · CENOTES EN WAGONNET</text>
+        </svg>
+        <div class="body-inner">
+          <div class="dist">~45 km de Mérida · ~1h de route</div>
+          <div class="activity">
+            <div class="act-time">9h</div>
+            <div>
+              <div class="act-name">Cenotes de Cuzamá en wagonnet</div>
+              <div class="act-desc">Expérience unique : un cheval tire un wagonnet sur d'anciennes voies henequeneras
+                jusqu'à trois cenotes souterrains. Lumière divine, eaux bleues profondes. Très peu touristique.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">13h</div>
+            <div>
+              <div class="act-name">Retour & déjeuner</div>
+              <div class="act-desc">Repas dans le village ou retour à Mérida. Après-midi libre.</div>
+            </div>
+          </div>
+          <div class="tip">🐴 <strong>Comment y aller :</strong> Bus depuis Mérida (terminal Noreste) puis taxi local
+            sur place. Ou voiture — prévoir la route defoncée après Cuzamá. Compter ~200–300 pesos pour le tour en
+            wagonnet.</div>
+          <a class="maps-btn" href="https://www.google.com/maps/search/Cuzamá+Yucatán+cenotes" target="_blank">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            Cuzamá sur Maps
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+ 
+    <!-- ══ J10-12 LIBRE ══ -->
+    <div class="day" data-cat="libre merida">
+      <div class="day-header" onclick="toggle(this)">
+        <div class="day-num c-gold">J10–12</div>
+        <div class="day-info">
+          <div>
+            <div class="day-title">Jours libres à Mérida</div>
+            <div class="day-tags"><span class="tag">💛 Temps avec ton amie</span><span class="tag">Sans programme</span>
+            </div>
+          </div>
+          <span class="toggle">▾</span>
+        </div>
+      </div>
+      <div class="day-body">
+        <svg class="illus" viewBox="0 0 900 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="130" fill="#faf0e0" />
+          <defs>
+            <linearGradient id="s10" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8d880" stop-opacity=".28" />
+              <stop offset="100%" stop-color="#faf0e0" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="900" height="130" fill="url(#s10)" />
+          <!-- Market stalls -->
+          <rect x="80" y="52" width="96" height="60" fill="#e8c090" opacity=".68" />
+          <rect x="75" y="46" width="106" height="11" fill="#c4622d" opacity=".75" />
+          <path d="M75 46 L128 33 L181 46" fill="#c4622d" opacity=".65" />
+          <circle cx="100" cy="82" r="6.5" fill="#e05030" opacity=".78" />
+          <circle cx="114" cy="79" r="7.5" fill="#f0a030" opacity=".78" />
+          <circle cx="129" cy="82" r="6.5" fill="#e8c030" opacity=".78" />
+          <circle cx="144" cy="79" r="7.5" fill="#50c050" opacity=".7" />
+          <circle cx="158" cy="82" r="6.5" fill="#e84060" opacity=".7" />
+          <rect x="228" y="47" width="105" height="65" fill="#d8b878" opacity=".68" />
+          <rect x="223" y="41" width="115" height="11" fill="#2d5a3d" opacity=".75" />
+          <path d="M223 41 L280 26 L338 41" fill="#2d5a3d" opacity=".65" />
+          <rect x="237" y="56" width="16" height="32" fill="#e04060" opacity=".58" />
+          <rect x="257" y="56" width="16" height="32" fill="#4060c0" opacity=".58" />
+          <rect x="277" y="56" width="16" height="32" fill="#f0a030" opacity=".58" />
+          <rect x="297" y="56" width="16" height="32" fill="#50a050" opacity=".58" />
+          <rect x="390" y="52" width="105" height="60" fill="#e8c898" opacity=".68" />
+          <rect x="385" y="46" width="115" height="11" fill="#d4a853" opacity=".75" />
+          <path d="M385 46 L442 31 L500 46" fill="#d4a853" opacity=".65" />
+          <ellipse cx="408" cy="85" rx="11" ry="13" fill="#c04030" opacity=".68" />
+          <ellipse cx="432" cy="83" rx="10" ry="12" fill="#4080b0" opacity=".68" />
+          <ellipse cx="455" cy="85" rx="11" ry="13" fill="#50a050" opacity=".68" />
+          <ellipse cx="478" cy="83" rx="10" ry="12" fill="#e08030" opacity=".68" />
+          <rect x="555" y="49" width="105" height="63" fill="#d4b880" opacity=".68" />
+          <rect x="550" y="43" width="115" height="11" fill="#c4622d" opacity=".65" />
+          <path d="M550 43 L607 28 L665 43" fill="#c4622d" opacity=".55" />
+          <ellipse cx="578" cy="79" rx="16" ry="5.5" fill="#e8d090" opacity=".78" />
+          <rect x="572" y="66" width="11" height="15" fill="#e8d090" opacity=".68" />
+          <ellipse cx="612" cy="79" rx="16" ry="5.5" fill="#d4b060" opacity=".78" />
+          <rect x="606" y="66" width="11" height="15" fill="#d4b060" opacity=".68" />
+          <rect x="720" y="55" width="105" height="57" fill="#e0c888" opacity=".68" />
+          <rect x="715" y="49" width="115" height="11" fill="#3a6828" opacity=".65" />
+          <path d="M715 49 L772 34 L830 49" fill="#3a6828" opacity=".55" />
+          <circle cx="740" cy="79" r="9.5" fill="#f060a0" opacity=".68" />
+          <circle cx="764" cy="77" r="9.5" fill="#f0e030" opacity=".68" />
+          <circle cx="788" cy="79" r="9.5" fill="#f06030" opacity=".68" />
+          <circle cx="812" cy="77" r="9.5" fill="#a060f0" opacity=".58" />
+          <rect x="0" y="108" width="900" height="22" fill="#c8a868" opacity=".22" />
+          <text x="450" y="126" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#8a7060"
+            opacity=".8" letter-spacing="2.5">MÉRIDA · MERCADO LUCAS DE GÁLVEZ</text>
+        </svg>
+        <div class="body-inner">
+          <div class="dist">Base Mérida — tout à pied ou taxi</div>
+          <div class="activity">
+            <div class="act-time">Matins</div>
+            <div>
+              <div class="act-name">Marché Lucas de Gálvez</div>
+              <div class="act-desc">Le plus grand marché couvert de Mérida. Épices, textiles, fruits tropicaux, street
+                food. Idéal le matin pour le petit déjeuner local.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">Dimanche</div>
+            <div>
+              <div class="act-name">Domingo en Mérida</div>
+              <div class="act-desc">Rues du centro fermées aux voitures. Concerts gratuits sur la Plaza, danse
+                yucatèque, marché artisanal — l'événement hebdo incontournable.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">Option</div>
+            <div>
+              <div class="act-name">Haciendas aux alentours</div>
+              <div class="act-desc">Hacienda Sotuta de Peón ou Temozón à 30–45 min — cenote privé, histoire du henequen.
+                Belle demi-journée possible.</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="act-time">Soirées</div>
+            <div>
+              <div class="act-name">Trova yucateca & restos</div>
+              <div class="act-desc">Quartier de Santiago, rue 60, concerts de trova yucateca en live dans les bars du
+                centro. Marquesitas en dessert.</div>
+            </div>
+          </div>
+          <div class="tip">💛 Ces jours sont le cœur du voyage. Un café qui s'étire, une ruelle à explorer, une
+            conversation qui dure des heures. C'est ça, Mérida. Pensez au dîner "tête-à-tête" un de ces soirs (Apoala,
+            Kuuk, Oliva Enoteca).</div>
+          <a class="maps-btn"
+            href="https://www.google.com/maps/dir/Mérida+Yucatán/Progreso+Yucatán/Sisal+Yucatán/Célestún+Yucatán/Uxmal/Chichén+Itzá/Valladolid+Yucatán"
+            target="_blank">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            Carte complète du voyage
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+ 
+    <!-- PRACTICAL TIPS -->
+    <div class="tips-section">
+      <div class="section-head">
+        <h2>Conseils pratiques</h2>
+        <p>Pour que tout se passe bien</p>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-card"><span class="tip-icon">🌡️</span>
+          <h3>Chaleur intense</h3>
+          <p>35–40 °C en journée. Pour les sites archéologiques, partir avant 8h. Crème solaire, chapeau, eau — sans
+            exception.</p>
+        </div>
+        <div class="tip-card"><span class="tip-icon">🚗</span>
+          <h3>Transport</h3>
+          <p>Location de voiture recommandée pour les excursions. Sinon bus CAME + taxis locaux. Uber fonctionne bien à
+            Mérida.</p>
+        </div>
+        <div class="tip-card"><span class="tip-icon">💰</span>
+          <h3>Budget estimé</h3>
+          <p>~80–120 €/jour tout compris (hébergement budget moyen, restos, entrées, transports). Mérida est très
+            abordable.</p>
+        </div>
+        <div class="tip-card"><span class="tip-icon">🦟</span>
+          <h3>Moustiques</h3>
+          <p>Répulsif indispensable pour Célestún, Cuzamá et les cenotes forestiers. DEET ou Icaridine.</p>
+        </div>
+        <div class="tip-card"><span class="tip-icon">🍋</span>
+          <h3>À absolument goûter</h3>
+          <p>Cochinita pibil · sopa de lima · panuchos · marquesitas · agua de chaya. La cuisine yucatèque est unique.
+          </p>
+        </div>
+        <div class="tip-card"><span class="tip-icon">📅</span>
+          <h3>Meilleure période</h3>
+          <p>Nov–mars : saison sèche, 28 °C idéal. Avr–juin : chaud mais sec. Juil–oct : pluies et chaleur maximale.</p>
+        </div>
+      </div>
+    </div>
+ 
+ 
+  </main>
+ 
+ 
+  <footer>
+    <strong>Yucatán</strong> · Itinéraire privé · Mathis Flan · 10–12 jours · Base Mérida<br>
+    <span style="opacity:.5;font-size:.65rem">Document personnel · généré avec Claude · Anthropic</span>
+  </footer>
+ 
+ 
+  <script>
+    function toggle(header) {
+      header.closest('.day').classList.toggle('open');
+    }
+ 
+ 
+    function filter(cat, btn) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.day').forEach(d => {
+        if (cat === 'all') { d.style.display = ''; return; }
+        const cats = (d.dataset.cat || '').split(' ');
+        d.style.display = cats.includes(cat) ? '' : 'none';
+      });
+    }
+ 
+ 
+    // Scroll reveal
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.08 });
+ 
+ 
+    document.querySelectorAll('.day, .tip-card').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(18px)';
+      el.style.transition = 'opacity .4s ease, transform .4s ease';
+      obs.observe(el);
+    });
+  </script>
+</body>
+ 
+</html>

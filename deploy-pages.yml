@@ -1,0 +1,67 @@
+# Publie le portfolio sur GitHub Pages à chaque push.
+# GitHub Pages n'exécute pas PHP : les pages .php sont converties en .html,
+# et le code PHP (identifiants compris) est retiré de la version publiée.
+name: Déployer sur GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Construire la version statique
+        run: |
+          set -euo pipefail
+          mkdir _site
+
+          # Seuls ces éléments sont publiés (ni .txt, ni .env, ni ProjetAI)
+          cp style.css _site/
+          cp -r images dowloads _site/
+          mkdir _site/lib _site/autres
+          cp lib/*.css _site/lib/
+          cp autres/*.html _site/autres/
+
+          # Pages PHP -> HTML : retire les blocs PHP et adapte les liens internes
+          for page in index.php lib/*.php; do
+            perl -0777 -pe '
+              s/<\?php\s+if\b.*?<\?php\s+endif;?\s*\?>//gs;
+              s/<\?(?:php|=).*?\?>\s*//gs;
+              s/(href="(?!https?:)[^"]*)\.php(?=["#?])/$1.html/g;
+            ' "$page" > "_site/${page%.php}.html"
+          done
+
+          # Sécurité : on bloque la publication s'il reste du code PHP
+          if grep -rnE '<\?(php|=)' _site --include='*.html'; then
+            echo "::error::Du code PHP reste dans les pages publiées."
+            exit 1
+          fi
+
+      - name: Configurer Pages
+        uses: actions/configure-pages@v6
+
+      - name: Envoyer le site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Déployer
+        id: deployment
+        uses: actions/deploy-pages@v5

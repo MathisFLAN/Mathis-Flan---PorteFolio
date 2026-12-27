@@ -1,0 +1,176 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f4f4;
+    color: #222;
+}
+
+header {
+    text-align: center;
+    padding: 40px 20px;
+    background: #1a1a1a;
+    color: white;
+}
+
+header img {
+    width: 150px;
+    border-radius: 50%;
+    margin-bottom: 15px;
+}
+
+nav {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    background: #000;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.nav-spacer a,
+.nav-button {
+    display: block;
+    background: #1a1a1a;
+    color: white;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 5px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+}
+
+/* bouton = lien */
+.nav-button {
+    all: unset;
+    background: #1a1a1a;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+}
+
+.nav-spacer a:hover,
+.nav-button:hover {
+    background: #333;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+section {
+    margin-bottom: 40px;
+}
+
+h2 {
+    margin-bottom: 15px;
+    border-left: 5px solid #000;
+    padding-left: 10px;
+}
+
+.skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.skill {
+    background: #e0e0e0;
+    padding: 10px 15px;
+    border-radius: 5px;
+}
+
+.skill button {
+    all: unset;
+    cursor: default;
+}
+
+.project,
+.parcours-item {
+    background: #eaeaea;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    border-left: 5px solid #000;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #1a1a1a;
+    color: white;
+}
+
+/* mode sombre */
+
+.dark-mode {
+    background: #121212;
+    color: #eaeaea;
+}
+
+.dark-mode header,
+.dark-mode nav,
+.dark-mode footer {
+    background: #000;
+}
+
+.dark-mode h2 {
+    border-left-color: white;
+}
+
+.dark-mode .skill,
+.dark-mode .project,
+.dark-mode .parcours-item {
+    background: #1e1e1e;
+}
+
+.dark-mode .nav-spacer a,
+.dark-mode .nav-button {
+    background: #1e1e1e;
+}
+
+.dark-mode .nav-spacer a:hover,
+.dark-mode .nav-button:hover {
+    background: #333;
+}
+
+
+/* Formulaire de contact */
+
+.contact-form {
+    max-width: 500px;
+    margin-top: 20px;
+}
+
+.contact-form input,
+.contact-form textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.contact-form button {
+    background: #1a1a1a;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.contact-form button:hover {
+    background: #333;
+}
